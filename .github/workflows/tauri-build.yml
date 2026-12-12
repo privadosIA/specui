@@ -112,5 +112,7 @@ jobs:
           else
             gh release delete "$tag" --yes || true
           fi
-          gh release create "$tag" dist/*/* --target "$GITHUB_SHA" --title "$title" "${flags[@]}" \
+          # Los artefactos pueden traer subcarpetas (deb/, appimage/): se suben los ficheros, no las carpetas.
+          mapfile -t files < <(find dist -type f)
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "$title" "${flags[@]}" \
             --notes "Build de \`${GITHUB_SHA::7}\` (rama/tag \`$GITHUB_REF_NAME\`). Instaladores sin firmar ni notarizar."
