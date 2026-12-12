@@ -1,0 +1,25 @@
+<app-dialog title="Nueva spec" dialogId="new-spec" (closed)="closed.emit(null)">
+  <div class="stack">
+    <p class="hint">Crea <code>openspec/specs/&lt;nombre&gt;/spec.md</code> con la estructura mínima y <code>**Status: proposed**</code>. Luego la editas aquí mismo.</p>
+
+    <div>
+      <label class="label" for="ns-name">Nombre (kebab-case)</label>
+      <input id="ns-name" class="field" [value]="name()" (input)="name.set($any($event.target).value)" (keydown.enter)="create()"
+        [disabled]="saving()" placeholder="user-auth" spellcheck="false" autocomplete="off" />
+      @if (nameProblem(); as problem) { <p class="problem">{{ problem }}</p> }
+    </div>
+
+    <div>
+      <label class="label" for="ns-purpose">Propósito (opcional)</label>
+      <textarea id="ns-purpose" class="textarea" rows="3" [value]="purpose()" (input)="purpose.set($any($event.target).value)"
+        [disabled]="saving()" placeholder="Qué problema resuelve esta capacidad"></textarea>
+    </div>
+
+    @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+  </div>
+
+  <div dialogFooter>
+    <button type="button" class="btn" [disabled]="saving()" (click)="closed.emit(null)">Cancelar</button>
+    <button type="button" class="btn primary" [disabled]="!canCreate()" (click)="create()">{{ saving() ? 'Creando…' : 'Crear spec' }}</button>
+  </div>
+</app-dialog>

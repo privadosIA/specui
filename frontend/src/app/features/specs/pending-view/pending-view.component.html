@@ -1,0 +1,138 @@
+<ng-template #head let-section="section" let-title="title" let-count="count" let-tone="tone" let-hint="hint">
+  <button type="button" class="head" (click)="toggle(section)" [attr.aria-expanded]="!collapsed()[section]">
+    <span class="chev" [class.open]="!collapsed()[section]"><svg lucideChevronRight [size]="16" [strokeWidth]="2"></svg></span>
+    <span class="dot" [attr.data-tone]="tone"></span>
+    <span class="head-title">{{ title }}</span>
+    <span class="count">{{ count }}</span>
+    @if (hint) { <span class="head-hint">{{ hint }}</span> }
+  </button>
+</ng-template>
+
+@let p = pending();
+
+@if (p.nothingPending) {
+  <div class="all-clear" role="status">
+    <span class="dot" data-tone="ok"></span>
+    <div>
+      <b>Nada pendiente.</b>
+      <span>No hay tareas tuyas, ni cambios en curso, ni specs abiertas, ni cabos sueltos.</span>
+    </div>
+  </div>
+}
+
+@if (p.forYou.length > 0) {
+  <section id="sec-forYou">
+    <ng-container *ngTemplateOutlet="head; context: { section: 'forYou', title: 'Para ti', count: p.totals.forYou, tone: 'warn', hint: 'tus tareas sin marcar' }" />
+    @if (!collapsed()['forYou']) {
+      <div class="rows" appAutoAnimate>
+        @for (m of p.forYou; track m.kind + m.id) {
+          <button type="button" class="row" [class.selected]="isSelected('forYou', m.kind, m.id)" (appContextMenu)="menuFor(m.kind, m.id, !!m.archived, $event)"
+            (click)="m.kind === 'spec' ? openSpec.emit({ capability: m.id, tab: 'tareas', from: 'forYou' }) : openChange.emit({ id: m.id, archived: !!m.archived, path: 'tasks.md', from: 'forYou' })">
+            <span class="lines">
+              <span class="top"><span class="name">{{ m.label }}</span><span class="meta"><span class="mine">{{ mineLabel(m.count) }}</span></span></span>
+              <span class="sub">{{ m.kind === 'spec' ? 'Tareas de la spec' : m.archived ? 'Cambio archivado' : 'Cambio en curso' }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (p.active.length > 0) {
+  <section id="sec-active">
+    <ng-container *ngTemplateOutlet="head; context: { section: 'active', title: 'Cambios en curso', count: p.active.length, tone: 'warn', hint: '' }" />
+    @if (!collapsed()['active']) {
+      <div class="rows" appAutoAnimate>
+        @for (a of p.active; track a.change.id) {
+          <button type="button" class="row" [class.selected]="isSelected('active', 'change', a.change.id)" (appContextMenu)="menuFor('change', a.change.id, false, $event)"
+            (click)="openChange.emit({ id: a.change.id, archived: false, from: 'active' })">
+            <span class="dot" [attr.data-tone]="changeTone(a.change)"></span>
+            <span class="lines">
+              <span class="top">
+                <span class="name">{{ a.change.name }}</span>
+                <span class="meta">
+                  @if (a.readyToArchive) { <span class="ready">lista para archivar</span> }
+                  @if (a.change.tasks.total > 0) { <app-progress-bar [done]="a.change.tasks.done" [total]="a.change.tasks.total" /> }
+                </span>
+              </span>
+              @if (a.change.title) { <span class="sub">{{ a.change.title }}</span> }
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (p.specsInProgress.length > 0) {
+  <section id="sec-specs">
+    <ng-container *ngTemplateOutlet="head; context: { section: 'specs', title: 'Specs en curso y propuestas', count: p.specsInProgress.length, tone: 'accent', hint: '' }" />
+    @if (!collapsed()['specs']) {
+      <div class="rows" appAutoAnimate>
+        @for (s of p.specsInProgress; track s.capability) {
+          <button type="button" class="row" [class.selected]="isSelected('specs', 'spec', s.capability)" (appContextMenu)="menuFor('spec', s.capability, false, $event)" (click)="openSpec.emit({ capability: s.capability, from: 'specs' })">
+            <span class="dot" [attr.data-tone]="specTone(s)"></span>
+            <span class="lines">
+              <span class="top"><span class="name">{{ s.capability }}</span><span class="meta"><app-status-badge [status]="s.status" /></span></span>
+              @if (s.statusNote) { <span class="sub">{{ s.statusNote }}</span> }
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (p.loose.length > 0) {
+  <section id="sec-loose">
+    <ng-container *ngTemplateOutlet="head; context: { section: 'loose', title: 'Cabos sueltos', count: p.loose.length, tone: 'warn', hint: 'archivados con tareas sin marcar' }" />
+    @if (!collapsed()['loose']) {
+      <div class="rows" appAutoAnimate>
+        @for (c of p.loose; track c.id) {
+          <button type="button" class="row" [class.selected]="isSelected('loose', 'change', c.id)" (appContextMenu)="menuFor('change', c.id, true, $event)"
+            (click)="openChange.emit({ id: c.id, archived: true, path: 'tasks.md', from: 'loose' })">
+            <span class="dot" data-tone="warn"></span>
+            <span class="lines">
+              <span class="top"><span class="name">{{ c.name }}</span><span class="meta"><app-progress-bar [done]="c.tasks.done" [total]="c.tasks.total" /></span></span>
+              <span class="sub mono">{{ c.date }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (p.unsorted.length > 0) {
+  <section id="sec-unsorted">
+    <ng-container *ngTemplateOutlet="head; context: { section: 'unsorted', title: 'Por ordenar', count: p.unsorted.length, tone: 'muted', hint: 'sin propósito real o sin estado' }" />
+    @if (!collapsed()['unsorted']) {
+      <div class="rows" appAutoAnimate>
+        @for (s of p.unsorted; track s.capability) {
+          <button type="button" class="row" [class.selected]="isSelected('unsorted', 'spec', s.capability)" (appContextMenu)="menuFor('spec', s.capability, false, $event)" (click)="openSpec.emit({ capability: s.capability, from: 'unsorted' })">
+            <span class="lines">
+              <span class="top"><span class="name">{{ s.capability }}</span></span>
+              <span class="sub">{{ s.purposeIsPlaceholder ? 'El propósito es el relleno que deja el archivado' : 'Sin línea de estado' }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (p.notes.length > 0) {
+  <section id="sec-notes">
+    <ng-container *ngTemplateOutlet="head; context: { section: 'notes', title: 'Notas', count: p.notes.length, tone: 'muted', hint: 'ficheros sueltos en changes/' }" />
+    @if (!collapsed()['notes']) {
+      <ul class="notes">
+        @for (n of p.notes; track n) {
+          <li>
+            <button type="button" class="note" [class.selected]="selectedNote() === n" [title]="'Leer ' + n" (click)="openNote.emit(n)">{{ noteName(n) }}</button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

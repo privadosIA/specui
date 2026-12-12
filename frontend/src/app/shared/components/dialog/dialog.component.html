@@ -1,0 +1,25 @@
+<dialog #dlg class="dialog" [class]="'size-' + size()" [class.placed]="!!rect()" [class.dragging]="dragging()"
+  [style.left.px]="rect()?.x" [style.top.px]="rect()?.y" [style.width.px]="rect()?.w" [style.height.px]="rect()?.h"
+  [attr.aria-label]="title()" (cancel)="onCancel($event)" (click)="onBackdropClick($event)">
+  <header class="head" tabindex="0">
+    <h2 class="title">{{ title() }}</h2>
+    <button type="button" class="expand" [attr.aria-pressed]="maximized()">{{ expandLabel() }}</button>
+    <button type="button" class="close" autofocus (click)="closed.emit()" aria-label="Cerrar" title="Cerrar">
+      <svg lucideX [size]="18" [strokeWidth]="1.75"></svg>
+    </button>
+  </header>
+
+  <div class="content" [class.flush]="flush()">
+    <ng-content />
+  </div>
+
+  <footer class="foot">
+    <ng-content select="[dialogFooter]" />
+  </footer>
+
+  @if (!maximized()) {
+    @for (h of handles; track h) {
+      <span [class]="'handle h-' + h" [attr.data-h]="h" aria-hidden="true"></span>
+    }
+  }
+</dialog>

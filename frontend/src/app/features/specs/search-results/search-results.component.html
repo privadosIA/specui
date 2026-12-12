@@ -1,0 +1,27 @@
+<header class="head">
+  <p class="summary">
+    <b>{{ matches().length }}{{ truncated() ? '+' : '' }}</b> {{ matches().length === 1 ? 'coincidencia' : 'coincidencias' }} para <code>{{ query() }}</code>
+  </p>
+  <button type="button" class="close" (click)="closed.emit()">
+    <svg lucideX [size]="16" [strokeWidth]="1.75"></svg> Cerrar búsqueda
+  </button>
+</header>
+
+<div class="groups">
+  @for (g of groups(); track g.key) {
+    <section class="group">
+      <h3 class="group-title">
+        <span class="group-name">{{ g.id }}</span>
+        <span class="kind" [attr.data-kind]="g.kind">{{ kindLabel(g.kind) }}</span>
+      </h3>
+      @for (m of g.matches; track m.path + ':' + m.line) {
+        <button type="button" class="match" (click)="matchOpened.emit(m)">
+          <span class="line">{{ m.line }}</span>
+          <span class="excerpt">{{ m.excerpt }}</span>
+        </button>
+      }
+    </section>
+  } @empty {
+    <p class="hint">Sin coincidencias.</p>
+  }
+</div>

@@ -1,0 +1,31 @@
+<div class="bar">
+  <span class="name" [title]="label()">{{ label() }}</span>
+  @if (dirty()) { <span class="dirty"><span class="dot"></span>sin guardar</span> }
+  <span class="grow"></span>
+  @if (warnings().length > 0) {
+    <button type="button" class="warn" (click)="showWarnings.set(!showWarnings())" [attr.aria-expanded]="showWarnings()">
+      <svg lucideCircleAlert [size]="15" [strokeWidth]="1.75"></svg> {{ warnings().length }} {{ warnings().length === 1 ? 'aviso' : 'avisos' }} de formato
+    </button>
+  }
+  <button type="button" class="btn primary" [disabled]="saving() || !dirty()" (click)="doSave(false)" title="Ctrl/Cmd+S">
+    <svg lucideSave [size]="16" [strokeWidth]="1.75"></svg> {{ saving() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button type="button" class="btn" (click)="close()"><svg lucideX [size]="16" [strokeWidth]="1.75"></svg> Cerrar editor</button>
+</div>
+
+@if (showWarnings() && warnings().length > 0) {
+  <ul class="warnings">@for (w of warnings(); track w) { <li>{{ w }}</li> }</ul>
+}
+
+@if (conflict()) {
+  <div class="banner conflict" role="alert">
+    <span><b>El fichero ha cambiado en disco</b> desde que lo abriste (¿lo tocó un agente?). No se ha escrito nada.</span>
+    <button type="button" class="btn" (click)="reload.emit()"><svg lucideRotateCw [size]="15" [strokeWidth]="1.75"></svg> Recargar (pierdes lo escrito)</button>
+    <button type="button" class="btn danger" [disabled]="saving()" (click)="doSave(true)">Sobrescribir con lo mío</button>
+  </div>
+}
+@if (error(); as message) { <div class="banner" role="alert">{{ message }}</div> }
+@if (failed(); as message) { <p class="fail">{{ message }}</p> }
+
+<div class="host" #host [class.loading]="loading()"></div>
+@if (loading()) { <p class="loading-msg">Cargando el editor…</p> }

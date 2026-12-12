@@ -1,0 +1,5 @@
+<span class="track" role="progressbar" [attr.aria-valuenow]="done()" aria-valuemin="0" [attr.aria-valuemax]="total()"
+  [attr.aria-label]="'Tareas hechas: ' + done() + ' de ' + total()">
+  <span class="fill" [class.complete]="complete()" [style.width.%]="percent()"></span>
+</span>
+@if (!compact()) { <span class="count">{{ done() }}/{{ total() }}</span> }

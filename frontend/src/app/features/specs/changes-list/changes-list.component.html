@@ -1,0 +1,55 @@
+<ng-template #row let-c>
+  <button type="button" class="row" [class.selected]="selected() === c.id" (click)="openChange.emit({ id: c.id, archived: c.archived })"
+    (appContextMenu)="changeMenu.emit({ id: c.id, archived: c.archived, request: $event })">
+    <span class="dot" [attr.data-tone]="tone(c)"></span>
+    <span class="lines">
+      <span class="top">
+        <span class="name">{{ c.name }}</span>
+        <span class="meta">
+          @if (c.tasks.total > 0) { <app-progress-bar [done]="c.tasks.done" [total]="c.tasks.total" /> }
+          <span class="date">{{ c.date ?? 'sin fecha' }}</span>
+        </span>
+      </span>
+      @if (c.title) { <span class="sub">{{ c.title }}</span> }
+      @if (c.deltas.length > 0) {
+        <span class="caps">
+          @for (cap of capsOf(c).slice(0, 3); track cap) { <span class="cap">{{ cap }}</span> }
+          @if (capsOf(c).length > 3) { <span class="cap">+{{ capsOf(c).length - 3 }}</span> }
+        </span>
+      }
+    </span>
+  </button>
+</ng-template>
+
+<div class="filters">
+  <input class="field grow" type="search" [value]="filter()" (input)="filter.set($any($event.target).value)"
+    placeholder="Filtrar por nombre, título o capacidad" aria-label="Filtrar cambios" />
+  <select class="field" [value]="capability()" (change)="capability.set($any($event.target).value)" aria-label="Filtrar por capacidad">
+    <option value="">Todas las capacidades</option>
+    @for (c of capabilities(); track c) { <option [value]="c">{{ c }}</option> }
+  </select>
+</div>
+
+<div class="rows" appAutoAnimate>
+  @if (active().length > 0) {
+    <button type="button" class="head" (click)="toggleActive()" [attr.aria-expanded]="!activeCollapsed()['active']">
+      <span class="chev" [class.open]="!activeCollapsed()['active']"><svg lucideChevronRight [size]="16" [strokeWidth]="2"></svg></span>
+      En curso <span class="count">{{ active().length }}</span>
+    </button>
+    @if (!activeCollapsed()['active']) {
+      @for (c of active(); track c.id) { <ng-container *ngTemplateOutlet="row; context: { $implicit: c }" /> }
+    }
+  }
+
+  @for (m of months(); track m.key) {
+    <button type="button" class="head" (click)="toggleMonth(m.key, isMonthOpen(m.key, m.open))" [attr.aria-expanded]="isMonthOpen(m.key, m.open)">
+      <span class="chev" [class.open]="isMonthOpen(m.key, m.open)"><svg lucideChevronRight [size]="16" [strokeWidth]="2"></svg></span>
+      {{ m.label }} <span class="count">{{ m.changes.length }}</span>
+    </button>
+    @if (isMonthOpen(m.key, m.open)) {
+      @for (c of m.changes; track c.id) { <ng-container *ngTemplateOutlet="row; context: { $implicit: c }" /> }
+    }
+  }
+</div>
+
+@if (active().length === 0 && months().length === 0) { <p class="hint">Ningún cambio coincide con el filtro.</p> }

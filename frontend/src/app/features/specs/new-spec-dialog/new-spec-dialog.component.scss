@@ -1,0 +1,10 @@
+@use 'mixins' as m;
+
+.stack { @include m.form-stack; }
+.hint { @include m.form-hint; }
+.label { @include m.form-label; }
+.field { @include m.field; width: 100%; font-family: var(--font-mono); }
+.textarea { @include m.textarea-field; width: 100%; }
+.problem { margin-top: var(--space-1); color: var(--danger); font-size: var(--text-xs); }
+.error { @include m.form-error; }
+.btn { @include m.btn(neutral); &.primary { @include m.btn(primary); } }

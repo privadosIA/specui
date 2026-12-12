@@ -1,0 +1,88 @@
+@use 'mixins' as m;
+
+:host { display: block; height: 100%; overflow: auto; @include m.scrollbar; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5);
+  align-content: start;
+  @media (max-width: 1100px) { grid-template-columns: minmax(0, 1fr); }
+}
+.intro, .tiles, .wide { grid-column: 1 / -1; }
+
+.intro {
+  h2 { font: 800 var(--text-xl) / 1.2 var(--font-display); letter-spacing: -0.03em; }
+  p { margin-top: var(--space-1); color: var(--text-2); font-size: var(--text-sm); }
+  code { font: 500 0.88em var(--font-mono); background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 6px; }
+}
+
+// ── Cifras ──────────────────────────────────────────────────────────────────
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: var(--space-3); }
+
+.tile {
+  @include m.card(var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  box-shadow: none;
+}
+.tile-label { color: var(--text-2); font-size: var(--text-sm); }
+// Cifras grandes con números proporcionales (no tabulares)
+.tile-value { font: 800 2.1rem / 1.1 var(--font-display); letter-spacing: -0.03em; small { font-size: 1.1rem; font-weight: 600; color: var(--text-3); } }
+.tile-note { color: var(--text-3); font-size: var(--text-xs); code { font-family: var(--font-mono); } }
+
+// ── Tarjetas de gráfico ─────────────────────────────────────────────────────
+
+.card { @include m.card(var(--space-4) var(--space-5) var(--space-4)); box-shadow: none; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+h3 { font: 700 var(--text-base) / 1.3 var(--font-display); letter-spacing: -0.01em; }
+.sub { margin-top: 0.15rem; color: var(--text-2); font-size: var(--text-xs); code { font-family: var(--font-mono); } }
+
+.plot { position: relative; height: 16rem; &.short { height: 13rem; } }
+.none, .note { color: var(--text-3); font-size: var(--text-sm); }
+.note { font-size: var(--text-xs); }
+
+// Leyenda de dos series: la marca lleva el color; el texto, la tinta
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--text-xs); font-weight: 600; li { display: inline-flex; align-items: center; gap: 0.4rem; } }
+.key {
+  display: inline-block;
+  width: 0.7rem; height: 0.7rem;
+  border-radius: 3px;
+  &[data-series='1'] { background: var(--series-1); }
+  &[data-series='2'] { background: var(--series-2); }
+}
+
+// ── Vista como tabla ────────────────────────────────────────────────────────
+
+.table-view {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  summary { cursor: pointer; color: var(--text-2); font-weight: 600; padding: var(--space-1) 0; border-radius: var(--radius-sm); &:focus-visible { @include m.focus-ring; } &:hover { color: var(--text); } }
+  .table-scroll { max-height: 14rem; overflow: auto; @include m.scrollbar; }
+  table { border-collapse: collapse; width: 100%; margin-top: var(--space-2); }
+  th, td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; font-weight: 500; }
+  thead th { color: var(--text-3); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; background: var(--surface); }
+  .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+}
+.link { @include m.btn(ghost, sm); padding: 0 0.4rem; height: auto; color: var(--accent); font-family: var(--font-mono); }
+
+// ── Estados ─────────────────────────────────────────────────────────────────
+
+.status-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); li { display: grid; grid-template-columns: 8.5rem 1fr 2.5rem; align-items: center; gap: var(--space-3); } }
+.bar { @include m.progress-track; i { display: block; height: 100%; border-radius: inherit; background: var(--series-1); } }
+.count { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+.empty {
+  display: grid;
+  gap: var(--space-2);
+  place-content: center;
+  height: 100%;
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--text-2);
+  b { color: var(--text); font: 700 var(--text-lg) var(--font-display); }
+}

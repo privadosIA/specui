@@ -1,0 +1,8 @@
+@use 'mixins' as m;
+
+.badge {
+  @include m.badge(muted);
+  &[data-tone='ok'] { color: var(--ok); background: var(--ok-soft); }
+  &[data-tone='warn'] { color: var(--warn); background: var(--warn-soft); }
+  &[data-tone='accent'] { color: var(--accent); background: var(--accent-soft); }
+}

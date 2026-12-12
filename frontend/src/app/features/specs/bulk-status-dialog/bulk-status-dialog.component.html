@@ -1,0 +1,42 @@
+<app-dialog [title]="'Marcar como «' + label() + '»'" dialogId="bulk-status" (closed)="closed.emit(failed().length > 0)">
+  <div class="stack">
+    <p class="hint">Se añade la línea <code>**Status: {{ status() }}**</code> a cada spec marcada y no se toca nada más de su texto. Quita las que <b>no</b> lo estén.</p>
+
+    <div class="tools">
+      <span><b>{{ selected().length }}</b> de {{ specs().length }}</span>
+      <button type="button" class="link" (click)="all(true)">Todas</button>
+      <button type="button" class="link" (click)="all(false)">Ninguna</button>
+    </div>
+
+    <ul class="list">
+      @for (s of specs(); track s.capability) {
+        <li>
+          <label>
+            <input type="checkbox" [checked]="isChecked(s.capability)" [disabled]="saving()" (change)="toggle(s.capability)" />
+            <span class="name">{{ s.capability }}</span>
+            <span class="meta">{{ s.requirements }} req</span>
+          </label>
+        </li>
+      }
+    </ul>
+
+    <div>
+      <label class="label" for="bs-note">Nota (opcional, se añade tras la fecha)</label>
+      <input id="bs-note" class="field" [value]="note()" (input)="note.set($any($event.target).value)" [disabled]="saving()" placeholder="p. ej. verificado contra el código" />
+    </div>
+
+    @if (failed().length > 0) {
+      <div class="error" role="alert">
+        No se pudo marcar:
+        <ul>@for (f of failed(); track f.capability) { <li><b>{{ f.capability }}</b> {{ f.error }}</li> }</ul>
+      </div>
+    }
+  </div>
+
+  <div dialogFooter>
+    <button type="button" class="btn" [disabled]="saving()" (click)="closed.emit(failed().length > 0)">{{ failed().length > 0 ? 'Cerrar' : 'Cancelar' }}</button>
+    <button type="button" class="btn primary" [disabled]="saving() || selected().length === 0" (click)="apply()">
+      {{ saving() ? 'Guardando…' : 'Marcar ' + selected().length + ' como ' + label().toLowerCase() }}
+    </button>
+  </div>
+</app-dialog>

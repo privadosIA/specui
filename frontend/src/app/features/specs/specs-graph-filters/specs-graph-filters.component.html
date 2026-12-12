@@ -1,0 +1,38 @@
+@let f = filters();
+
+<div class="panel">
+  <p class="intro">Cada <b>cambio</b> (izquierda) apunta a las <b>specs</b> que tocó (derecha). Pasa el ratón por un nodo para ver sus relaciones; un clic lo abre.</p>
+
+  @if (f.focus) {
+    <div class="focus">
+      <span>Solo <b>{{ focusLabel() }}</b> y lo que le rodea</span>
+      <button type="button" class="btn" (click)="set('focus', null)"><svg lucideX [size]="15" [strokeWidth]="1.75"></svg> Quitar enfoque</button>
+    </div>
+  } @else if (selectedLabel()) {
+    <button type="button" class="btn primary" (click)="focusSelected.emit()" title="Muestra solo este nodo, sus cambios y las specs que esos cambios tocan">
+      <svg lucideCrosshair [size]="16" [strokeWidth]="1.75"></svg> Enfocar en «{{ selectedLabel() }}»
+    </button>
+  }
+
+  <label class="field">
+    <span class="label">Buscar</span>
+    <input class="control" type="search" [value]="f.text" (input)="onText($event)" placeholder="Nombre, título o capacidad" aria-label="Buscar en el grafo" spellcheck="false" />
+  </label>
+
+  <label class="field" [class.off]="!!f.focus">
+    <span class="label">Cambios a mostrar (los más recientes)</span>
+    <select class="control" [value]="f.limit" (change)="onLimit($event)" [disabled]="!!f.focus" aria-label="Número de cambios">
+      @for (l of limits; track l.value) { <option [value]="l.value" [selected]="l.value === f.limit">{{ l.label }}</option> }
+    </select>
+  </label>
+
+  <fieldset>
+    <legend class="label">Qué cambios</legend>
+    <label class="check"><input type="checkbox" [checked]="f.showActive" (change)="onCheck('showActive', $event)" /> En curso</label>
+    <label class="check"><input type="checkbox" [checked]="f.showArchived" (change)="onCheck('showArchived', $event)" /> Archivados</label>
+  </fieldset>
+
+  <label class="check"><input type="checkbox" [checked]="f.hideUnlinked" (change)="onCheck('hideUnlinked', $event)" [disabled]="!!f.focus" /> Ocultar las specs que ningún cambio visible toca</label>
+
+  <p class="tip">Al abrir se ve lo más reciente (arriba); arrastra para bajar, usa la rueda para el zoom o «Ver todo». Con 100 o «todos» se llena: enfoca un nodo para verlo con calma.</p>
+</div>

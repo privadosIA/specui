@@ -1,0 +1,27 @@
+@use 'mixins' as m;
+
+:host { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+
+.head { @include m.detail-head; flex: none; }
+.title-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.title { @include m.detail-title; font-size: var(--text-lg); }
+.state { @include m.badge(muted); }
+.facts { @include m.facts; }
+.path { font-family: var(--font-mono); @include m.truncate; max-width: 100%; }
+.readonly { color: var(--text-3); }
+
+.tabs { @include m.tabs; flex: none; padding: 0 var(--space-4); }
+.tabs [role='tab'] { @include m.tab; }
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-5);
+  @include m.scrollbar;
+}
+
+.skeleton { @include m.skeleton-lines; }
+.hint { color: var(--text-3); }
+.error { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--danger-soft); color: var(--danger); }
+.warning { @include m.form-error; margin: 0 0 var(--space-4); background: var(--warn-soft); }

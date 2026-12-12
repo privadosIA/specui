@@ -1,0 +1,41 @@
+<app-dialog title="Ajustes" size="lg" dialogId="settings" (closed)="requestClose()">
+  @if (loading() || (!response() && !loadError())) {
+    <p class="status" role="status">Leyendo los ajustes…</p>
+  } @else if (loadError(); as message) {
+    <div class="stack">
+      <p class="error" role="alert">{{ message }}</p>
+      <button type="button" class="btn retry" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (response(); as r) {
+    @if (draft(); as d) {
+      @if (errors(); as e) {
+        <div class="stack">
+          <p class="where">Se guardan en <code>{{ r.path }}</code>.</p>
+
+          @if (r.warning; as warning) { <p class="warning" role="status">{{ warning }}</p> }
+
+          <app-ssh-hosts-section [hosts]="d.sshHosts" [errors]="e" [disabled]="saving()" (hostsChange)="setHosts($event)" />
+
+          <hr class="rule" />
+
+          <app-server-section [server]="d.server" [info]="r.server" [errors]="e" [exposed]="exposed()" [disabled]="saving()"
+            (serverChange)="setServer($event)" />
+
+          @if (saveError(); as problem) { <p class="error" role="alert">{{ problem.message }}</p> }
+
+          @if (savedNotice(); as notice) {
+            <p class="saved" role="status">
+              Ajustes guardados.
+              @if (notice.restart) { El puerto y la interfaz se aplicarán <strong>al reiniciar el backend</strong>. }
+            </p>
+          }
+        </div>
+      }
+    }
+  }
+
+  <div dialogFooter>
+    <button type="button" class="btn" (click)="requestClose()">Cerrar</button>
+    <button type="button" class="btn primary" [disabled]="!canSave()" (click)="save()">{{ saving() ? 'Guardando…' : 'Guardar ajustes' }}</button>
+  </div>
+</app-dialog>

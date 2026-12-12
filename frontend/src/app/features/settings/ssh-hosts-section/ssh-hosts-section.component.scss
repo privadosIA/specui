@@ -1,0 +1,44 @@
+@use 'mixins' as m;
+
+.section { display: grid; gap: var(--space-3); }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.title { font: 700 var(--text-lg) / 1.2 var(--font-display); margin: 0; }
+.count { @include m.badge(muted); }
+
+.hint { @include m.form-hint; margin: 0; }
+.empty, .note { color: var(--text-3); font-size: var(--text-sm); margin: 0; }
+
+.rows { display: grid; gap: var(--space-3); }
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.inputs { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2); @media (max-width: 640px) { grid-template-columns: minmax(0, 1fr); } }
+.cell { min-width: 0; }
+
+.field { @include m.field; width: 100%; &.mono { font-family: var(--font-mono); font-size: var(--text-xs); } }
+.field[aria-invalid='true'] { border-color: var(--danger); }
+
+.problem { margin: var(--space-1) 0 0; color: var(--danger); font-size: var(--text-xs); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.btn { @include m.btn(neutral, sm); &.danger { @include m.btn(danger, sm); } &.add { justify-self: start; @include m.btn(neutral); } }
+
+.result {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  margin: 0; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  color: var(--text);
+  &.ok { background: var(--ok-soft); }
+  &.bad { background: var(--danger-soft); }
+}

@@ -1,0 +1,136 @@
+// Tokens de diseño de SpecUI. Todo lo visual sale de aquí: ningún componente lleva colores, radios ni sombras sueltos.
+//
+// Paleta: neutros tintados de violeta (nunca grises puros), acento violeta profundo y semánticos sobrios
+// (esmeralda, ámbar, rosa). Contraste AA en texto normal en ambos temas; el texto terciario (--text-3) es
+// el más tenue permitido para algo que se lee.
+
+@mixin light {
+  color-scheme: light;
+
+  --bg: #f6f5f9;
+  --surface: #ffffff;
+  --surface-2: #f0eff5;
+  --surface-3: #e7e5ef;
+  --overlay: rgb(24 21 38 / 0.45);
+
+  --border: rgb(30 27 50 / 0.1);
+  --border-strong: rgb(30 27 50 / 0.2);
+
+  --text: #1c1a28;
+  --text-2: #4d4a63;
+  --text-3: #6b687f;
+
+  --accent: #5b3fd9;
+  --accent-hover: #4d32c4;
+  --accent-soft: rgb(91 63 217 / 0.1);
+  --accent-text: #ffffff;
+
+  --ok: #0d7a50;
+  --ok-soft: rgb(13 122 80 / 0.11);
+  --warn: #9a5700;
+  --warn-soft: rgb(176 98 0 / 0.13);
+  --danger: #b3263f;
+  --danger-soft: rgb(179 38 63 / 0.1);
+  --muted: #6b687f;
+  --muted-soft: rgb(107 104 127 / 0.13);
+
+  // Operaciones de un delta (grafo, estadísticas, resaltado del markdown)
+  // Validados con scripts/validate_palette.js (claro sobre #fff, oscuro sobre #1a1822) en este orden de series:
+  // añade → modifica → renombra → quita. Son marcas, nunca texto (aguamarina y amarillo quedan bajo 3:1).
+  --op-added: #00b894;
+  --op-modified: #f2a600;
+  --op-renamed: #6a4ce2;
+  --op-removed: #ec4647;
+
+  // Series de los gráficos de una o dos categorías (validadas igual): azul y naranja de la paleta de referencia
+  --series-1: #257de0;
+  --series-2: #f47230;
+
+  --code-bg: #f1eff8;
+  --focus: rgb(91 63 217 / 0.45);
+
+  --shadow-sm: 0 1px 2px rgb(28 26 40 / 0.06);
+  --shadow-md: 0 8px 24px -8px rgb(28 26 40 / 0.16), 0 2px 6px rgb(28 26 40 / 0.06);
+  --shadow-lg: 0 28px 70px -18px rgb(28 26 40 / 0.34);
+}
+
+@mixin dark {
+  color-scheme: dark;
+
+  --bg: #121018;
+  --surface: #1a1822;
+  --surface-2: #232030;
+  --surface-3: #2d2a3b;
+  --overlay: rgb(5 4 10 / 0.62);
+
+  --border: rgb(255 255 255 / 0.09);
+  --border-strong: rgb(255 255 255 / 0.17);
+
+  --text: #eeedf5;
+  --text-2: #bab8cd;
+  --text-3: #9795ad;
+
+  --accent: #a58fff;
+  --accent-hover: #bcaaff;
+  --accent-soft: rgb(165 143 255 / 0.15);
+  --accent-text: #17131f;
+
+  --ok: #4fd49a;
+  --ok-soft: rgb(79 212 154 / 0.14);
+  --warn: #f2b45e;
+  --warn-soft: rgb(242 180 94 / 0.14);
+  --danger: #ff8197;
+  --danger-soft: rgb(255 129 151 / 0.14);
+  --muted: #9795ad;
+  --muted-soft: rgb(151 149 173 / 0.16);
+
+  --op-added: #00a888;
+  --op-modified: #d28e05;
+  --op-renamed: #9887ef;
+  --op-removed: #eb6263;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+
+  --code-bg: #14121c;
+  --focus: rgb(165 143 255 / 0.55);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 10px 28px -8px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 30px 80px -18px rgb(0 0 0 / 0.75);
+}
+
+// Lo que no cambia con el tema
+@mixin base {
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  // Resorte suave: arranca rápido y se asienta sin rebotar de más
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+
+  --control-h: 2.5rem;
+}

@@ -1,0 +1,201 @@
+<section class="toolbar">
+  <app-workdir-bar [workdir]="workdir()" [state]="workdirState()" [loading]="loading()"
+    (workdirChange)="setWorkdir($event)" (browseRemote)="remoteBrowserOpen.set(true)" (refresh)="refresh()" />
+
+  <label class="search" [class.disabled]="!overview()">
+    <svg lucideSearch class="search-icon" [size]="17" [strokeWidth]="1.75"></svg>
+    <input #searchInput type="search" [value]="query()" (input)="onQueryInput($event)" [disabled]="!overview()"
+      placeholder="Buscar en specs, cambios y archivo" aria-label="Buscar" />
+    @if (query()) {
+      <button type="button" class="search-clear" (click)="clearSearch()" aria-label="Limpiar la búsqueda" title="Limpiar la búsqueda">
+        <svg lucideX [size]="15" [strokeWidth]="1.75"></svg>
+      </button>
+    } @else if (overview()) {
+      <kbd title="Pulsa / para buscar">/</kbd>
+    }
+  </label>
+</section>
+
+@if (overview(); as o) {
+  <div class="readout" role="status" aria-label="Resumen de lo pendiente">
+    @if (pending()?.nothingPending) { <span class="chip calm"><span class="dot" data-tone="ok"></span>Nada pendiente</span> }
+    @for (r of readouts(); track r.key) {
+      <button type="button" class="chip" (click)="goSection(r.key)" [title]="'Ir a «' + r.label + '»'">
+        <span class="dot" [attr.data-tone]="r.tone"></span><b>{{ r.count }}</b> {{ r.label }}
+      </button>
+    }
+    <span class="imports">
+      <button type="button" class="chip action" (click)="importChangesOpen.set(true)" title="Copiar cambios de OpenSpec de otra carpeta">
+        <svg lucideDownload [size]="15" [strokeWidth]="1.75"></svg> Importar cambios…
+      </button>
+      <button type="button" class="chip action" (click)="importSpecOpen.set(true)" title="Un markdown como spec, tal cual">
+        <svg lucideDownload [size]="15" [strokeWidth]="1.75"></svg> Importar spec…
+      </button>
+    </span>
+    <span class="stamp">{{ layoutLabel() }} · leído a las {{ loadedAt() }}</span>
+  </div>
+}
+
+@if (notice(); as message) {
+  <p class="banner" role="alert">{{ message }} <button type="button" class="banner-btn" (click)="notice.set(null)">Cerrar</button></p>
+}
+@if (workdirProblem(); as problem) { <p class="banner" role="alert">{{ problem }}</p> }
+@if (error(); as message) { <p class="banner" role="alert">{{ message }}</p> }
+
+@if (!workdir()) {
+  <div class="welcome">
+    <div class="welcome-card">
+      <svg lucideBookOpen class="welcome-icon" [size]="34" [strokeWidth]="1.5"></svg>
+      <h1>Gestor de specs</h1>
+      <p>Elige la carpeta de un proyecto con ficheros <b>OpenSpec</b>: aquí verás qué hay, qué está hecho, qué sigue abierto y qué se espera de ti.</p>
+      <ul>
+        <li>En esta máquina: <code>/ruta/al/proyecto</code></li>
+        <li>En otra por SSH: <code>ssh://usuario&#64;host/ruta</code></li>
+      </ul>
+      <p class="muted">Funciona con el flujo de cambios estándar (<code>openspec/changes</code>) y con specs que llevan una línea <code>**Status: …**</code>.</p>
+    </div>
+  </div>
+} @else if (loading() && !overview()) {
+  <div class="layout">
+    <aside class="left"><div class="skeleton" aria-busy="true" aria-label="Leyendo openspec/"><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+    <main class="right"></main>
+  </div>
+}
+
+@if (overview(); as o) {
+  @if (isEmpty()) {
+    <div class="welcome">
+      <div class="welcome-card">
+        <h1>Este proyecto no tiene specs todavía</h1>
+        <p>No hay nada en <code>{{ specsDir() }}</code> ni en <code>{{ changesDir() }}</code>.</p>
+        <p class="muted">Crea la primera con el CLI de OpenSpec (<code>openspec init</code>) o añade un <code>spec.md</code> a esa carpeta y pulsa «Releer».</p>
+      </div>
+    </div>
+  } @else {
+    <div class="views" role="tablist" aria-label="Vistas">
+      @for (v of tabs(); track v) {
+        <button type="button" role="tab" [attr.aria-selected]="view() === v" (click)="selectView(v)">
+          {{ viewLabel(v) }}
+          @switch (v) {
+            @case ('pending') { @if (pendingBadge() > 0) { <span class="count warn">{{ pendingBadge() }}</span> } }
+            @case ('specs') { <span class="count">{{ o.specs.length }}</span> }
+            @case ('changes') { <span class="count">{{ o.changes.length }}</span> }
+          }
+        </button>
+      }
+    </div>
+
+    <div class="layout">
+      <aside class="left">
+        <div class="list">
+          @switch (view()) {
+            @case ('pending') {
+              @if (pending(); as p) {
+                <app-pending-view [pending]="p" [selectedSpec]="selSpec()" [selectedChange]="selChange()?.id ?? null" [selectedNote]="selNote()" [selectedFrom]="selFrom()"
+                  (openSpec)="onOpenSpec($event)" (openChange)="onOpenChange($event)" (openNote)="openNote($event)" (specMenu)="onSpecMenu($event)" (changeMenu)="onChangeMenu($event)" />
+              }
+            }
+            @case ('specs') {
+              <app-specs-list [overview]="o" [selected]="selSpec()" [statusEditable]="statusEditable()" (openSpec)="openSpec($event)"
+                (newSpec)="newSpecOpen.set(true)" (bulkStatus)="bulkOpen.set(true)" (quickStatus)="quickStatus($event)" (specMenu)="onSpecMenu($event)" />
+            }
+            @case ('changes') {
+              <app-changes-list [overview]="o" [selected]="selChange()?.id ?? null" (openChange)="openChange($event.id, $event.archived)" (changeMenu)="onChangeMenu($event)" />
+            }
+            @case ('stats') {
+              <app-specs-stats-filters [scope]="statsScope()" (scopeChange)="statsScope.set($event)" />
+            }
+            @case ('graph') {
+              <app-specs-graph-filters [filters]="graphFilters()" [focusLabel]="focusLabel()" [selectedLabel]="selectedLabel()"
+                (filtersChange)="setGraphFilters($event)" (focusSelected)="focusGraphOnSelected()" />
+            }
+          }
+        </div>
+      </aside>
+
+      <main class="right">
+        @if (results(); as r) {
+          <app-search-results [matches]="r" [query]="query()" (matchOpened)="openMatch($event)" (closed)="clearSearch()" />
+        } @else if (view() === 'stats') {
+          @defer (on immediate) {
+            <app-specs-stats [overview]="o" [scope]="statsScope()" (specOpened)="onStatsSpec($event)" />
+          } @placeholder {
+            <p class="hint">Cargando las estadísticas…</p>
+          }
+        } @else if (view() === 'graph') {
+          <div class="graph-wrap" #graphWrap>
+            @defer (on immediate) {
+              <app-specs-graph [overview]="o" [filters]="graphFilters()" [selectedKey]="selectedKey()" (nodeClicked)="onGraphNode($event)" (nodeMenu)="onGraphNodeMenu($event)" />
+            } @placeholder {
+              <p class="hint">Cargando el grafo…</p>
+            }
+            @if (selSpecObj() || selChange()) {
+              <aside class="drawer" #drawer role="dialog" aria-label="Detalle" [class.expanded]="panel().expanded" [style.width.px]="panel().expanded ? null : panel().width">
+                @if (!panel().expanded) {
+                  <div class="drawer-grip" role="separator" aria-orientation="vertical" aria-label="Ajustar el ancho del detalle (flechas, Inicio y Fin)" tabindex="0"
+                    [attr.aria-valuenow]="panel().width" (pointerdown)="startPanelDrag($event, drawer)" (pointermove)="movePanelDrag($event)"
+                    (pointerup)="endPanelDrag($event)" (pointercancel)="endPanelDrag($event)" (keydown)="onPanelGripKey($event, drawer)"></div>
+                }
+                <header class="drawer-head">
+                  <span class="drawer-title">Detalle</span>
+                  <button type="button" class="drawer-btn" (click)="togglePanelExpanded()" [attr.aria-pressed]="panel().expanded"
+                    [title]="panel().expanded ? 'Volver al ancho de antes' : 'Ocupar toda el área del grafo'">{{ panel().expanded ? 'Restaurar' : 'Expandir' }}</button>
+                  <button type="button" class="drawer-btn" (click)="focusGraphOnSelected()" title="Solo este nodo y lo que le rodea">
+                    <svg lucideCrosshair [size]="15" [strokeWidth]="1.75"></svg> Enfocar
+                  </button>
+                  <button type="button" class="drawer-btn" (click)="closeDetail()" title="Cerrar el detalle">
+                    <svg lucideX [size]="15" [strokeWidth]="1.75"></svg> Cerrar
+                  </button>
+                </header>
+                <div class="drawer-body">
+                  @if (selSpecObj(); as s) { <ng-container *ngTemplateOutlet="specTpl; context: { $implicit: s }" /> }
+                  @else if (selChange(); as c) { <ng-container *ngTemplateOutlet="changeTpl; context: { $implicit: c }" /> }
+                </div>
+              </aside>
+            }
+          </div>
+        } @else if (selSpecObj(); as s) {
+          <ng-container *ngTemplateOutlet="specTpl; context: { $implicit: s }" />
+        } @else if (selChange(); as c) {
+          <ng-container *ngTemplateOutlet="changeTpl; context: { $implicit: c }" />
+        } @else if (selNote(); as n) {
+          <app-note-detail [workdir]="workdir()" [path]="n" />
+        } @else {
+          <div class="guide">
+            <h2>Elige algo de la izquierda</h2>
+            <p class="muted">Convención detectada en este proyecto: <b>{{ layoutLabel() }}</b>.</p>
+            <dl>
+              <dt>Pendiente</dt><dd>Lo que está abierto y lo que se espera de ti, por orden de urgencia.</dd>
+              <dt>Specs</dt><dd>Todas las capacidades: su texto, su historial de cambios y sus tareas.</dd>
+              @if (o.layout.hasChanges) { <dt>Cambios</dt><dd>Los cambios en curso y todo el archivo como línea de tiempo. Los archivados son de solo lectura.</dd> }
+            </dl>
+            <p class="muted">Pulsa <kbd>/</kbd> para buscar en todo <code>openspec/</code>.</p>
+          </div>
+        }
+      </main>
+    </div>
+  }
+}
+
+@if (remoteBrowserOpen()) {
+  <app-remote-browser-dialog (folderChosen)="onRemoteFolderChosen($event)" (closed)="remoteBrowserOpen.set(false)" />
+}
+@if (importChangesOpen()) { <app-import-changes-dialog [workdir]="workdir()" (closed)="onImportChangesClosed($event)" /> }
+@if (importSpecOpen()) { <app-import-spec-dialog [workdir]="workdir()" [existing]="existingNames()" (closed)="onImportSpecClosed($event)" /> }
+@if (newSpecOpen()) { <app-new-spec-dialog [workdir]="workdir()" [existing]="existingNames()" (closed)="onNewSpecClosed($event)" /> }
+@if (bulkOpen()) { <app-bulk-status-dialog [workdir]="workdir()" [specs]="unsortedSpecs()" status="implemented" (closed)="onBulkClosed($event)" /> }
+@if (historyPath(); as hp) {
+  <app-file-history-dialog [workdir]="workdir()" [path]="hp" (closed)="historyPath.set(null)" />
+}
+
+<ng-template #specTpl let-s>
+  <app-spec-detail [workdir]="workdir()" [spec]="s" [changes]="overview()!.changes" [focusLine]="focusLine()" [startTab]="startTab()"
+    [specsDir]="specsDir()" [isGitRepo]="isGitRepo()" [statusEditable]="statusEditable()" [pendingEdit]="pendingEdit()" (editHandled)="pendingEdit.set(null)" (openChange)="onHistoryOpen($event)"
+    (showGitHistory)="historyPath.set($event)" (specChanged)="refresh()" (tasksChanged)="refresh()" />
+</ng-template>
+
+<ng-template #changeTpl let-c>
+  <app-change-detail [workdir]="workdir()" [id]="c.id" [archived]="c.archived" [deltas]="changeDeltas().get(c.id) ?? []" [focusCapability]="focusCapability()"
+    [focusPath]="focusPath()" [focusLine]="focusLine()" [changesDir]="changesDir()" [isGitRepo]="isGitRepo()" [pendingEdit]="pendingEdit()" (editHandled)="pendingEdit.set(null)"
+    (openSpec)="openSpec($event)" (showGitHistory)="historyPath.set($event)" (changeEdited)="refresh()" (tasksChanged)="refresh()" />
+</ng-template>

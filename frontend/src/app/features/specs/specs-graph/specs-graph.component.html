@@ -1,0 +1,49 @@
+<div class="canvas">
+  @if (graph().nodes.length === 0) {
+    <div class="empty">
+      <b>No hay nada que mostrar con estos filtros.</b>
+      <span>Prueba a ampliar el número de cambios, a quitar el texto o a activar los archivados.</span>
+    </div>
+  } @else {
+    <vflow [nodes]="model().nodes" [edges]="model().edges" view="auto" [background]="background()" [connection]="connection"
+      [minZoom]="0.05" [maxZoom]="1.8" [entitiesSelectable]="false" [elevateNodesOnSelect]="false">
+      <ng-template nodeHtml let-ctx>
+        @let d = ctx.data();
+        <div class="node" [attr.data-kind]="d.n.kind" [class.arch]="d.n.archived" [class.dim]="d.dim" [class.sel]="d.selected" [attr.title]="d.tip" role="button" tabindex="0"
+          [attr.aria-label]="(d.n.kind === 'spec' ? 'Spec ' : 'Cambio ') + d.n.label + '. ' + d.n.sub" (click)="click(d.n)" (keydown.enter)="click(d.n)"
+          (appContextMenu)="nodeMenu.emit({ node: d.n, request: $event })" (mouseenter)="hover(d.n.key)" (mouseleave)="hover(null)" (focus)="hover(d.n.key)" (blur)="hover(null)">
+          <handle type="target" position="left" />
+          <div class="name">{{ d.n.label }}</div>
+          <div class="sub">
+            @if (d.n.kind === 'spec' && d.n.status) { <span class="st" [attr.data-status]="d.n.status">{{ d.n.status }}</span> }
+            {{ d.n.sub }}
+            @if (d.n.tasks && d.n.tasks.total > 0) { <span class="tk">· {{ d.n.tasks.done }}/{{ d.n.tasks.total }}</span> }
+          </div>
+          <handle type="source" position="right" />
+        </div>
+      </ng-template>
+      <ng-template edge let-ctx>
+        @let e = ctx.data();
+        <svg:path class="edge" [attr.data-effect]="e.e.effect" [class.dim]="e.dim" [class.hot]="e.hot" [attr.d]="ctx.path()" [attr.marker-end]="ctx.markerEnd()"><svg:title>{{ e.tip }}</svg:title></svg:path>
+      </ng-template>
+    </vflow>
+  }
+
+  <div class="stat" aria-live="polite">
+    <b>{{ graph().totals.changes }}</b> {{ graph().totals.changes === 1 ? 'cambio' : 'cambios' }} ·
+    <b>{{ graph().totals.specs }}</b> {{ graph().totals.specs === 1 ? 'spec' : 'specs' }} ·
+    <b>{{ graph().totals.edges }}</b> {{ graph().totals.edges === 1 ? 'relación' : 'relaciones' }}
+    @if (graph().totals.changesHidden > 0) { <span class="more">({{ graph().totals.changesHidden }} cambios más antiguos ocultos)</span> }
+  </div>
+
+  <div class="controls" role="group" aria-label="Controles del grafo">
+    <button type="button" class="icon" (click)="zoom(1.25)" title="Acercar" aria-label="Acercar"><svg lucideZoomIn [size]="17" [strokeWidth]="1.75"></svg></button>
+    <button type="button" class="icon" (click)="zoom(0.8)" title="Alejar" aria-label="Alejar"><svg lucideZoomOut [size]="17" [strokeWidth]="1.75"></svg></button>
+    <button type="button" (click)="top()" title="Volver a lo más reciente"><svg lucideHouse [size]="16" [strokeWidth]="1.75"></svg> Inicio</button>
+    <button type="button" (click)="fit()" title="Ver todo el grafo (con muchos nodos, se verá muy pequeño)"><svg lucideMaximize [size]="16" [strokeWidth]="1.75"></svg> Ver todo</button>
+  </div>
+
+  <div class="legend">
+    @for (x of effects; track x.key) { <span class="lg" [attr.data-effect]="x.key"><i></i>{{ x.label }}</span> }
+  </div>
+</div>

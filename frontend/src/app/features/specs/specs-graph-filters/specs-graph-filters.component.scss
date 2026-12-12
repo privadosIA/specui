@@ -1,0 +1,34 @@
+@use 'mixins' as m;
+
+:host { display: block; }
+
+.panel { display: grid; gap: var(--space-4); padding: var(--space-4); }
+
+.intro, .tip { color: var(--text-2); font-size: var(--text-sm); line-height: 1.5; b { color: var(--text); } }
+.tip { color: var(--text-3); font-size: var(--text-xs); }
+
+.label { @include m.eyebrow; margin-bottom: var(--space-1); display: block; }
+.field { display: grid; gap: var(--space-1); &.off { opacity: 0.5; } }
+.control { @include m.field; width: 100%; }
+
+fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+}
+
+.btn { @include m.btn(neutral, sm); &.primary { @include m.btn(primary, sm); height: auto; min-height: 2.25rem; white-space: normal; text-align: left; } }
+
+.focus {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
+  b { font-family: var(--font-mono); }
+}

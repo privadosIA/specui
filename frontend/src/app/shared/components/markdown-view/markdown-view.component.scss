@@ -1,0 +1,5 @@
+@use 'mixins' as m;
+
+:host { display: block; }
+
+.md { @include m.markdown-body; max-width: 56rem; }

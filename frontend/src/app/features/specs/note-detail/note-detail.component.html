@@ -1,0 +1,34 @@
+<header class="head">
+  <div class="title-row">
+    <h2 class="title" [title]="path()">{{ name() }}</h2>
+    <span class="state">nota</span>
+  </div>
+  <div class="facts">
+    <span class="path" [title]="path()">{{ path() }}</span>
+    <span class="readonly">Solo lectura: una nota suelta no se edita aquí.</span>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" [attr.aria-selected]="!source()" (click)="source.set(false)">Renderizada</button>
+  <button type="button" role="tab" [attr.aria-selected]="source()" (click)="source.set(true)">Fuente</button>
+</div>
+
+<div class="body">
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (loading() || !note()) {
+    <div class="skeleton" aria-busy="true" aria-label="Leyendo la nota"><i></i><i></i><i></i></div>
+  } @else {
+    @if (note()!.truncated) {
+      <p class="warning" role="status">La nota es muy grande: aquí solo se ve el principio (los primeros 512 kB).</p>
+    }
+    @if (note()!.content.trim() === '') {
+      <p class="hint">La nota está vacía.</p>
+    } @else if (source()) {
+      <app-source-view [content]="note()!.content" />
+    } @else {
+      <app-markdown-view [content]="note()!.content" />
+    }
+  }
+</div>

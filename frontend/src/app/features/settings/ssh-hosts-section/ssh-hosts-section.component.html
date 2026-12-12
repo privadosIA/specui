@@ -1,0 +1,61 @@
+<section class="section" aria-labelledby="ssh-title">
+  <header class="head">
+    <h3 id="ssh-title" class="title">Hosts SSH</h3>
+    <span class="count">{{ hosts().length }} de {{ max }}</span>
+  </header>
+
+  <p class="hint">
+    Se suman a los alias de <code>~/.ssh/config</code> en «Carpeta remota». No se guarda ninguna contraseña ni clave:
+    la autenticación es siempre la de tu agente o clave SSH.
+  </p>
+
+  @if (hosts().length === 0) {
+    <p class="empty">Todavía no hay hosts guardados.</p>
+  }
+
+  <div class="rows" appAutoAnimate>
+    @for (host of hosts(); track $index; let i = $index) {
+      <div class="row">
+        <div class="inputs">
+          <div class="cell dest">
+            <input class="field mono" [value]="host.destination" (input)="setField(i, 'destination', $any($event.target).value)"
+              [disabled]="disabled()" placeholder="usuario@host[:puerto]" aria-label="Destino del host {{ i + 1 }}"
+              [attr.aria-invalid]="errors().hosts[i]?.destination ? 'true' : null" spellcheck="false" autocomplete="off" />
+            @if (errors().hosts[i]?.destination; as problem) { <p class="problem">{{ problem }}</p> }
+          </div>
+          <div class="cell lbl">
+            <input class="field" [value]="host.label" (input)="setField(i, 'label', $any($event.target).value)"
+              [disabled]="disabled()" placeholder="Etiqueta (opcional)" aria-label="Etiqueta del host {{ i + 1 }}" autocomplete="off" />
+            @if (errors().hosts[i]?.label; as problem) { <p class="problem">{{ problem }}</p> }
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" [disabled]="disabled() || !canTest(i)" (click)="test(i)">
+            {{ isTesting(i) ? 'Probando…' : 'Probar' }}
+          </button>
+          <button type="button" class="btn danger" [disabled]="disabled()" (click)="remove(i)"> Quitar
+          </button>
+        </div>
+
+        @if (result(i); as r) {
+          @if (r.ok) {
+            <p class="result ok" role="status">
+              Conecta sin pedir contraseña ({{ r.ms }} ms).
+            </p>
+          } @else {
+            <p class="result bad" role="alert">
+              {{ r.reason }}
+            </p>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  @if (errors().hostsList; as problem) { <p class="problem">{{ problem }}</p> }
+
+  <button type="button" class="btn add" [disabled]="disabled() || !canAdd()" (click)="add()"> Añadir host
+  </button>
+  @if (!canAdd()) { <p class="note">Has llegado al máximo de {{ max }} hosts guardados.</p> }
+</section>

@@ -1,0 +1,30 @@
+<header class="topbar">
+  <a class="brand" href="/" aria-label="SpecUI, inicio">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" />
+      <path d="M10 9.5h9.5a3 3 0 0 1 0 6H12.5a3 3 0 0 0 0 6H22" />
+    </svg>
+    <span class="brand-name">SpecUI</span>
+  </a>
+
+  <p class="tagline">Gestor visual de specs OpenSpec</p>
+
+  <button type="button" class="topbar-btn" (click)="openSettings()" aria-haspopup="dialog" title="Ajustes">
+    Ajustes
+  </button>
+
+  <button type="button" class="theme-btn" (click)="cycleTheme()" [attr.aria-label]="themeLabel() + '. Pulsa para cambiar'" [title]="themeLabel()">
+    @switch (mode()) {
+      @case ('light') { <svg lucideSun [size]="18" [strokeWidth]="1.75"></svg> }
+      @case ('dark') { <svg lucideMoon [size]="18" [strokeWidth]="1.75"></svg> }
+      @default { <svg lucideMonitor [size]="18" [strokeWidth]="1.75"></svg> }
+    }
+    <span class="theme-text">{{ themeLabel() }}</span>
+  </button>
+</header>
+
+<main class="screen">
+  <router-outlet />
+</main>
+
+<app-confirm-host />

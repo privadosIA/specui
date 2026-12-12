@@ -1,0 +1,33 @@
+<app-dialog title="Historial de git" size="lg" dialogId="file-history" [flush]="true" (closed)="closed.emit()">
+  <p class="path" [title]="path()">{{ path() }}</p>
+
+  <div class="layout">
+    <aside class="commits" aria-label="Commits del fichero">
+      @if (loading()) {
+        <p class="hint">Leyendo el historial…</p>
+      } @else if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      } @else if (history(); as h) {
+        @if (!h.isRepo) {
+          <p class="hint">Esta carpeta no es un repositorio git.</p>
+        } @else if (h.commits.length === 0) {
+          <p class="hint">Ningún commit ha tocado este fichero (¿está sin commitear?).</p>
+        } @else {
+          @for (c of h.commits; track c.fullHash) {
+            <button type="button" class="commit" [class.selected]="selected()?.fullHash === c.fullHash" (click)="select(c)">
+              <span class="subject">{{ c.subject }}</span>
+              <span class="meta"><code>{{ c.hash }}</code> · {{ c.author }} · {{ c.date | date: 'dd/MM/yy HH:mm' }}</span>
+            </button>
+          }
+        }
+      }
+    </aside>
+
+    <section class="diff" aria-label="Cambios del commit">
+      @if (diffLoading()) { <p class="overlay">Cargando el diff…</p> }
+      @if (diffError(); as message) { <p class="overlay error" role="alert">{{ message }}</p> }
+      @if (binary()) { <p class="overlay">Fichero binario: no hay diff de texto.</p> }
+      <div class="host" #diffHost></div>
+    </section>
+  </div>
+</app-dialog>

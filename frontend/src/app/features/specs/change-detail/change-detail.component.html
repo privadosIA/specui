@@ -1,0 +1,80 @@
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else if (loading() || !detail()) {
+  <div class="skeleton" aria-busy="true" aria-label="Leyendo el cambio"><i></i><i></i><i></i><i></i></div>
+} @else {
+  <header class="head">
+    <div class="title-row">
+      <h2 class="title">{{ id() }}</h2>
+      <span class="state" [class.archived]="archived()">{{ archived() ? 'archivado' : 'en curso' }}</span>
+    </div>
+    <div class="facts">
+      @if (progress().total > 0) { <span class="progress"><app-progress-bar [done]="progress().done" [total]="progress().total" /> tareas</span> }
+      @if (archived()) { <span class="note">Solo lectura: un cambio archivado no se edita.</span> }
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    @for (g of groups(); track g.id) {
+      <button type="button" role="tab" [attr.aria-selected]="activeGroup() === g.id" (click)="pickGroup(g)" (appContextMenu)="onTabMenu(g, $event)">{{ g.label }}</button>
+    }
+    <span class="spacer"></span>
+    @if (!editing()) {
+      @if (current() && !isTasks() && !isYaml()) {
+        <button type="button" class="tool" (click)="source.set(!source())" [title]="source() ? 'Ver renderizada' : 'Ver el texto fuente'">
+          @if (source()) { <svg lucideEye [size]="16" [strokeWidth]="1.75"></svg> Renderizada } @else { <svg lucideCode [size]="16" [strokeWidth]="1.75"></svg> Fuente }
+        </button>
+      }
+      @if (canEdit()) {
+        <button type="button" class="tool" (click)="startEdit()" [title]="isTasks() ? 'Para reescribir, reordenar o añadir tareas' : 'Editar este fichero'">
+          <svg lucidePencil [size]="16" [strokeWidth]="1.75"></svg> {{ isTasks() ? 'Editar texto' : 'Editar' }}
+        </button>
+      }
+    }
+    @if (isGitRepo() && selected() && !editing()) {
+      <button type="button" class="tool" (click)="openGitHistory()" title="Commits que tocaron este fichero y su diff">
+        <svg lucideHistory [size]="16" [strokeWidth]="1.75"></svg> Historial git
+      </button>
+    }
+  </div>
+
+  <div class="body" [class.editing]="!!editing()" (appContextMenu)="onTextMenu($event)">
+    @if (editing(); as path) {
+      <app-spec-editor [content]="editContent()" [label]="id() + '/' + path" [lintKind]="isDelta() ? 'delta' : 'none'"
+        [saving]="saving()" [conflict]="conflict()" [error]="saveError()" (save)="onSave($event)" (reload)="onReload()" (closed)="closeEditor()" />
+    } @else {
+    <div class="split" [class.with-list]="listItems().length > 1">
+      @if (listItems().length > 1) {
+        <nav class="list" aria-label="Ficheros de esta pestaña">
+          @for (it of listItems(); track it.path) {
+            <button type="button" class="item" [attr.aria-current]="selected() === it.path ? 'true' : null" [title]="it.path + (it.title ? ' · ' + it.title : '')" (click)="pick(it.path)">
+              <span class="item-name">{{ it.label }}</span>
+              @if (it.short) { <span class="item-effect">{{ it.short }}</span> }
+            </button>
+          }
+        </nav>
+        <select class="list-select" aria-label="Fichero de esta pestaña" [value]="selected()" (change)="pick($any($event.target).value)">
+          @for (it of listItems(); track it.path) { <option [value]="it.path" [selected]="selected() === it.path">{{ it.label }}{{ it.short ? '  ' + it.short : '' }}</option> }
+        </select>
+      }
+      <div class="pane">
+        @if (capability(); as cap) {
+          <div class="bridge">
+            <span>Delta sobre la capacidad <b>{{ cap }}</b></span>
+            <button type="button" class="link" (click)="openSpec.emit(cap)">Ver la spec actual <svg lucideArrowRight [size]="15" [strokeWidth]="1.75"></svg></button>
+          </div>
+        }
+
+        @if (isTasks()) {
+          <app-task-list [groups]="detail()!.tasks" [readonly]="archived()" [error]="taskError()" (toggled)="toggleTask($event)" (taskMenu)="onTaskMenu($event)" />
+        } @else if (current(); as file) {
+          @if (showSource()) { <app-source-view [content]="file.content" [highlightLine]="highlight()" /> }
+          @else { <app-markdown-view [content]="file.content" [deltas]="isDelta()" /> }
+        } @else {
+          <p class="hint">Este cambio no tiene ficheros.</p>
+        }
+      </div>
+    </div>
+    }
+  </div>
+}

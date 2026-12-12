@@ -1,0 +1,61 @@
+<ng-template #row let-s>
+  <div class="row-wrap" [class.selected]="selected() === s.capability" (appContextMenu)="specMenu.emit({ capability: s.capability, request: $event })">
+    <button type="button" class="row" [attr.aria-current]="selected() === s.capability" (click)="openSpec.emit(s.capability)">
+      @if (tone(s); as t) { <span class="dot" [attr.data-tone]="t"></span> }
+      <span class="lines">
+        <span class="top">
+          <span class="name">{{ s.capability }}</span>
+          <span class="meta" [title]="'modificada ' + updated(s) + ' (' + (s.updatedAt | date: 'medium') + ')'">
+            @if (s.tasks && s.tasks.total > 0) { <app-progress-bar [done]="s.tasks.done" [total]="s.tasks.total" [compact]="true" /> }
+            {{ s.requirements }} req
+            @if (s.changeIds.length > 0) { · {{ s.changeIds.length }} cambios }
+          </span>
+        </span>
+        <span class="sub" [class.faint]="s.purposeIsPlaceholder">{{ s.purposeIsPlaceholder ? 'Sin propósito (relleno del archivado)' : s.purpose || 'Sin propósito' }}</span>
+      </span>
+    </button>
+    @if (statusEditable()) {
+      <button type="button" class="row-action" (click)="quickStatus.emit(s)" [title]="s.status === 'archived' ? 'Restaurar como implementada' : 'Archivar esta spec'">
+        {{ s.status === 'archived' ? 'Restaurar' : 'Archivar' }}
+      </button>
+    }
+  </div>
+</ng-template>
+
+<div class="filters">
+  <input class="field grow" type="search" [value]="filter()" (input)="filter.set($any($event.target).value)"
+    placeholder="Filtrar por nombre o propósito" aria-label="Filtrar specs" />
+  <select class="field" [value]="sort()" (change)="sort.set($any($event.target).value)" aria-label="Ordenar">
+    <option value="name">Por nombre</option>
+    <option value="recent">Último cambio</option>
+    <option value="most">Más cambiadas</option>
+  </select>
+  @if (statusEditable()) {
+    <button type="button" class="new" (click)="newSpec.emit()" title="Crear una spec mínima con estado «propuesta»">
+      <svg lucidePlus [size]="16" [strokeWidth]="1.75"></svg> Nueva spec
+    </button>
+  }
+</div>
+
+<div class="rows" appAutoAnimate>
+  @if (byStatus()) {
+    @for (g of groups(); track g.status) {
+      <button type="button" class="head" (click)="toggleGroup(g.status, isCollapsed(g.status, g.collapsed))" [attr.aria-expanded]="!isCollapsed(g.status, g.collapsed)">
+        <span class="chev" [class.open]="!isCollapsed(g.status, g.collapsed)"><svg lucideChevronRight [size]="16" [strokeWidth]="2"></svg></span>
+        {{ g.label }} <span class="count">{{ g.specs.length }}</span>
+      </button>
+      @if (g.status === 'none' && statusEditable() && !isCollapsed(g.status, g.collapsed)) {
+        <button type="button" class="bulk" (click)="bulkStatus.emit()">
+          <svg lucideCheckCheck [size]="16" [strokeWidth]="1.75"></svg> Marcar como implementadas…
+        </button>
+      }
+      @if (!isCollapsed(g.status, g.collapsed)) {
+        @for (s of g.specs; track s.capability) { <ng-container *ngTemplateOutlet="row; context: { $implicit: s }" /> }
+      }
+    }
+  } @else {
+    @for (s of visible(); track s.capability) { <ng-container *ngTemplateOutlet="row; context: { $implicit: s }" /> }
+  }
+</div>
+
+@if (visible().length === 0) { <p class="hint">Ninguna spec coincide con el filtro.</p> }

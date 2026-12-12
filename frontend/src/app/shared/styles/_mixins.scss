@@ -1,0 +1,415 @@
+// Mixins parametrizados de SpecUI. Se usan con `@use 'mixins' as m;` (la carpeta está en `includePaths` de angular.json).
+// Nada de clases globales: cada componente pide solo lo que necesita. Todo lo visual sale de los tokens (`_tokens.scss`).
+
+@use 'sass:map';
+
+// ── Utilidades ──────────────────────────────────────────────────────────────
+
+@mixin focus-ring {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/// Un elemento con `display` propio y binding `[hidden]` tiene que seguir ocultándose.
+@mixin respect-hidden {
+  &[hidden] { display: none; }
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/// Micro-interacción de lo pulsable: se eleva un poco al pasar y se hunde al pulsar, con un resorte suave.
+/// Con `prefers-reduced-motion` no se mueve nada.
+@mixin tactile($lift: -1px) {
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-spring),
+    color var(--dur-fast) var(--ease-spring);
+
+  &:hover:not(:disabled):not([aria-disabled='true']) { transform: translateY($lift); }
+  &:active:not(:disabled):not([aria-disabled='true']) { transform: scale(0.98); }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover:not(:disabled), &:active:not(:disabled) { transform: none; }
+  }
+}
+
+// ── Botones y campos ────────────────────────────────────────────────────────
+
+/// `$variant`: neutral | primary | ghost | danger — `$size`: md | sm
+@mixin btn($variant: neutral, $size: md) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: if($size == sm, 2rem, var(--control-h));
+  padding: 0 if($size == sm, 0.75rem, 1.1rem);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: 600 if($size == sm, var(--text-xs), var(--text-sm)) / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  @include tactile;
+
+  &:focus-visible { @include focus-ring; }
+  &:disabled, &[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  @include respect-hidden;
+
+  @if $variant == primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    box-shadow: var(--shadow-sm);
+    &:hover:not(:disabled) { background: var(--accent-hover); box-shadow: var(--shadow-md); }
+  } @else if $variant == danger {
+    background: transparent;
+    border-color: var(--danger-soft);
+    color: var(--danger);
+    &:hover:not(:disabled) { background: var(--danger-soft); }
+  } @else if $variant == ghost {
+    background: transparent;
+    color: var(--text-2);
+    &:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+  } @else {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--text);
+    &:hover:not(:disabled) { background: var(--surface-2); }
+  }
+}
+
+/// Botón cuadrado de un icono (siempre con `aria-label` o `title`).
+@mixin icon-btn($size: 2.25rem) {
+  @include btn(ghost);
+  width: $size;
+  height: $size;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+@mixin field {
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--text-sm) / 1.2 var(--font-body);
+  transition: border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur) var(--ease-spring);
+
+  &::placeholder { color: var(--text-3); }
+  &:hover:not(:disabled) { border-color: var(--text-3); }
+  &:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+// ── Superficies ─────────────────────────────────────────────────────────────
+
+@mixin card($padding: var(--space-4)) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: $padding;
+}
+
+/// Etiqueta de sección: pequeña, en mayúsculas, tenue.
+@mixin eyebrow {
+  font: 700 0.72rem / 1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+// ── Estados ─────────────────────────────────────────────────────────────────
+
+/// Píldora de texto con tono: ok | warn | danger | accent | muted. Lleva SIEMPRE texto (no solo color).
+@mixin badge($tone: muted) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-xs) / 1.2 var(--font-body);
+  color: var(--#{$tone});
+  background: var(--#{$tone}-soft);
+  white-space: nowrap;
+}
+
+/// Punto de estado; acompaña siempre a un texto.
+@mixin dot($tone: muted, $size: 0.5rem) {
+  display: inline-block;
+  flex: none;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background: var(--#{$tone});
+}
+
+@mixin progress-track {
+  height: 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+@mixin progress-fill($tone: ok) {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--#{$tone});
+  transition: width var(--dur-slow) var(--ease-spring);
+}
+
+/// Fila seleccionable de una lista. `.selected` o `[aria-current='true']` la marcan.
+@mixin list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  @include tactile(0);
+
+  &:hover { background: var(--surface-2); }
+  &:focus-visible { @include focus-ring; }
+  &.selected, &[aria-current='true'] {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+}
+
+// ── Contenido markdown renderizado ──────────────────────────────────────────
+
+@mixin markdown-body {
+  font: 400 var(--text-base) / 1.65 var(--font-body);
+  color: var(--text);
+  overflow-wrap: anywhere;
+
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.25; margin: 1.6em 0 0.5em; }
+  h1 { font-size: var(--text-2xl); margin-top: 0; }
+  h2 { font-size: var(--text-xl); }
+  h3 { font-size: var(--text-lg); }
+  h4 { font-size: var(--text-base); }
+  p, ul, ol, blockquote, pre, table { margin: 0 0 1em; }
+  ul, ol { padding-left: 1.4em; }
+  li + li { margin-top: 0.25em; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+  blockquote { padding: 0.25em 1em; border-left: 3px solid var(--border-strong); color: var(--text-2); }
+
+  code { font: 500 0.88em / 1.4 var(--font-mono); background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 6px; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    overflow-x: auto;
+    @include scrollbar;
+    code { background: none; padding: 0; font-size: 0.85rem; }
+  }
+  table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+  th, td { border: 1px solid var(--border); padding: 0.45em 0.75em; text-align: left; }
+  th { background: var(--surface-2); }
+
+  // Secciones de un delta (`## ADDED Requirements`…), marcadas por `highlightDeltas`
+  // El texto lleva el color de texto; la operación la da la marca de color de al lado, no el texto.
+  h2.delta {
+    padding: 0.35em 0.8em;
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--delta-color, var(--border-strong));
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--text-base);
+    letter-spacing: 0;
+  }
+  h2.delta-added { --delta-color: var(--op-added); }
+  h2.delta-modified { --delta-color: var(--op-modified); }
+  h2.delta-removed { --delta-color: var(--op-removed); }
+  h2.delta-renamed { --delta-color: var(--op-renamed); }
+}
+
+// ── Pestañas ────────────────────────────────────────────────────────────────
+
+/// Contenedor de pestañas (role="tablist"): una línea con el subrayado de la activa.
+@mixin tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  @include scrollbar;
+}
+
+/// Una pestaña. La activa lleva `[aria-selected='true']`.
+@mixin tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 var(--text-sm) / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-spring);
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform var(--dur) var(--ease-spring);
+  }
+  &:hover { color: var(--text); }
+  &[aria-selected='true'] { color: var(--text); &::after { transform: scaleX(1); } }
+  &:focus-visible { @include focus-ring; border-radius: var(--radius-sm); }
+}
+
+/// Contador pequeño dentro de una pestaña o de un título.
+@mixin count {
+  font: 600 var(--text-xs) / 1 var(--font-mono);
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Cabecera de un detalle (spec o cambio) ──────────────────────────────────
+
+@mixin detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+@mixin detail-title {
+  font: 800 var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: -0.03em;
+  @include truncate;
+}
+
+/// Línea de datos bajo el título: pequeños, separados.
+@mixin facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+@mixin skeleton-lines {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  i {
+    display: block;
+    height: 0.9rem;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    &:nth-child(2) { width: 80%; }
+    &:nth-child(3) { width: 60%; }
+    &:nth-child(4) { width: 72%; }
+  }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+}
+
+// ── Listas de la izquierda ──────────────────────────────────────────────────
+
+/// Cabecera plegable de un grupo (sección de Pendiente, mes, estado…).
+@mixin group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 700 var(--text-sm) / 1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  &:hover { background: var(--surface-2); }
+  &:focus-visible { @include focus-ring; }
+}
+
+/// Dos líneas de una fila: nombre y datos a la derecha, y debajo un subtítulo.
+@mixin row-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+@mixin row-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+@mixin row-name { font-weight: 650; font-size: var(--text-sm); @include truncate; }
+@mixin row-meta { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; font-size: var(--text-xs); color: var(--text-2); font-variant-numeric: tabular-nums; }
+@mixin row-sub { color: var(--text-2); font-size: var(--text-xs); @include truncate; }
+
+/// Barra de filtros fija sobre una lista.
+@mixin list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+// ── Formularios de los diálogos ─────────────────────────────────────────────
+
+@mixin form-stack { display: grid; gap: var(--space-3); }
+@mixin form-label { @include eyebrow; display: block; margin-bottom: var(--space-1); }
+@mixin form-error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+@mixin form-hint { color: var(--text-2); font-size: var(--text-sm); line-height: 1.5; code { font: 500 0.88em var(--font-mono); background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 6px; } }
+@mixin textarea-field { @include field; height: auto; padding: var(--space-3); line-height: 1.5; resize: vertical; font-family: var(--font-body); }
+@mixin check-list {
+  list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow: auto; @include scrollbar;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  li { border-bottom: 1px solid var(--border); &:last-child { border-bottom: 0; } }
+  label { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); cursor: pointer; &:hover { background: var(--surface-2); } }
+  input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); flex: none; }
+  .name { font: 600 var(--text-sm) / 1.3 var(--font-mono); @include truncate; }
+  .meta { margin-left: auto; color: var(--text-3); font-size: var(--text-xs); white-space: nowrap; }
+}

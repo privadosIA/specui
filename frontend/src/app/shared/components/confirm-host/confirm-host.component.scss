@@ -1,0 +1,9 @@
+@use 'mixins' as m;
+
+.message { color: var(--text-2); line-height: 1.55; }
+
+.btn {
+  @include m.btn(neutral);
+  &.primary { @include m.btn(primary); }
+  &.danger { @include m.btn(primary); background: var(--danger); color: #fff; &:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, #000); } }
+}

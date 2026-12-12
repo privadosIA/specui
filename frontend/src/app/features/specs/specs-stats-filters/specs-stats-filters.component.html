@@ -1,0 +1,14 @@
+<div class="panel">
+  <p class="intro">Las cifras salen de lo que hay ahora en <code>openspec/</code>; no se escribe nada.</p>
+
+  <fieldset>
+    <legend class="label">Operaciones de los deltas de…</legend>
+    <div class="segments" role="radiogroup" aria-label="Qué cambios cuentan en el reparto de operaciones">
+      @for (o of options; track o.value) {
+        <button type="button" role="radio" [attr.aria-checked]="scope() === o.value" (click)="scopeChange.emit(o.value)">{{ o.label }}</button>
+      }
+    </div>
+  </fieldset>
+
+  <p class="tip">Los totales, la actividad por mes y las specs más cambiadas cuentan siempre todo el proyecto.</p>
+</div>

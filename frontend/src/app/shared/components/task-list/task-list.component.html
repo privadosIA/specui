@@ -1,0 +1,25 @@
+@if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+
+@for (group of groups() ?? []; track $index) {
+  <section class="group">
+    @if (group.title) {
+      <h3 class="group-title">
+        <span>{{ group.title }}</span>
+        <app-progress-bar [done]="doneIn(group)" [total]="group.items.length" />
+      </h3>
+    }
+    <ul class="items">
+      @for (item of group.items; track item.line) {
+        <li (appContextMenu)="taskMenu.emit({ item, request: $event })">
+          <label class="task" [class.done]="item.checked" [class.locked]="readonly()">
+            <input type="checkbox" [checked]="item.checked" [disabled]="readonly()" (change)="onChange(item, $event)" />
+            @if (item.owner) { <span class="owner" [class.mine]="item.owner === 'yo'">{{ item.owner === 'yo' ? '@yo' : '@agente' }}</span> }
+            <span class="text">{{ item.text }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+  </section>
+} @empty {
+  <p class="empty">Sin tareas.</p>
+}

@@ -1,0 +1,9 @@
+@if (confirm.pending(); as q) {
+  <app-dialog [title]="q.title" size="sm" dialogId="confirm" (closed)="confirm.answer(false)">
+    <p class="message">{{ q.message }}</p>
+    <div dialogFooter>
+      <button type="button" class="btn" (click)="confirm.answer(false)">{{ q.cancelLabel ?? 'Cancelar' }}</button>
+      <button type="button" class="btn" [class.danger]="q.danger" [class.primary]="!q.danger" (click)="confirm.answer(true)">{{ q.confirmLabel ?? 'Aceptar' }}</button>
+    </div>
+  </app-dialog>
+}

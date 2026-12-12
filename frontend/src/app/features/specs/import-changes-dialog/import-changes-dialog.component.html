@@ -1,0 +1,71 @@
+<app-dialog title="Importar cambios de otra carpeta" size="lg" dialogId="import-changes" (closed)="closed.emit(didImport())">
+  <div class="stack">
+    <p class="hint">Elige una carpeta que sea <b>un cambio</b> (con <code>proposal.md</code> o <code>tasks.md</code>) o una carpeta <b>de cambios</b>. Se copian tal cual; nunca se sobrescribe nada ni se toca el origen.</p>
+
+    <div>
+      <label class="label" for="ic-source">Carpeta de origen (en la misma máquina que el proyecto)</label>
+      <div class="row">
+        <input id="ic-source" class="field" [value]="source()" (input)="source.set($any($event.target).value)" (keydown.enter)="search()"
+          [disabled]="scanning() || importing()" placeholder="/ruta/a/los/cambios" spellcheck="false" autocomplete="off" />
+        <button type="button" class="btn" title="Explorar carpetas de otra máquina por SSH" (click)="remoteOpen.set(true)">
+          <svg lucideServer [size]="16" [strokeWidth]="1.75"></svg> Remota
+        </button>
+        <button type="button" class="btn primary" [disabled]="!source().trim() || scanning() || importing()" (click)="search()">
+          <svg lucideSearch [size]="16" [strokeWidth]="1.75"></svg> {{ scanning() ? 'Leyendo…' : 'Buscar' }}
+        </button>
+      </div>
+    </div>
+
+    @if (scan(); as s) {
+      @if (s.changes.length === 0) {
+        <p class="hint">No hay ningún cambio aquí: busco carpetas con <code>proposal.md</code>, <code>tasks.md</code> o <code>design.md</code>.
+          @if (s.ignored.length) { Subcarpetas ignoradas: {{ s.ignored.slice(0, 6).join(', ') }}. }</p>
+      } @else {
+        <div class="tools">
+          <span><b>{{ selectedIds().length }}</b> de {{ importable().length }} para importar</span>
+          <button type="button" class="link" (click)="all(true)">Todos</button>
+          <button type="button" class="link" (click)="all(false)">Ninguno</button>
+        </div>
+        <ul class="list">
+          @for (c of s.changes; track c.id) {
+            <li [class.off]="!canImport(c)">
+              <label>
+                <input type="checkbox" [disabled]="!canImport(c) || !!result()" [checked]="isChecked(c.id) && canImport(c)" (change)="toggle(c.id)" />
+                <span class="name">{{ c.id }}</span>
+                <span class="meta">{{ c.files }} {{ c.files === 1 ? 'fichero' : 'ficheros' }} · {{ size(c.bytes) }}@if (c.skippedFiles) { · {{ c.skippedFiles }} demasiado {{ c.skippedFiles === 1 ? 'grande' : 'grandes' }} }</span>
+              </label>
+              @if (c.existsAs) { <span class="tag skip">se salta: ya existe {{ c.existsAs === 'active' ? 'activo' : 'archivado' }}</span> }
+              @else if (!c.validId) { <span class="tag skip">se salta: nombre no válido</span> }
+              @else { <span class="tag ok">→ {{ target() === 'active' ? 'changes/' : 'changes/archive/' }}{{ c.id }}/</span> }
+            </li>
+          }
+        </ul>
+
+        <fieldset class="target" [disabled]="importing() || !!result()">
+          <legend class="label">Dónde aterrizan</legend>
+          <label><input type="radio" name="ic-target" [checked]="target() === 'active'" (change)="target.set('active')" /> Cambios <b>en curso</b> (<code>changes/&lt;id&gt;/</code>)</label>
+          <label><input type="radio" name="ic-target" [checked]="target() === 'archive'" (change)="target.set('archive')" /> <b>Ya están hechos</b> (<code>changes/archive/&lt;id&gt;/</code>)</label>
+        </fieldset>
+      }
+    }
+
+    @if (result(); as r) {
+      <div class="done" role="status">
+        <b>{{ r.imported.length }}</b> {{ r.imported.length === 1 ? 'importado' : 'importados' }}@if (r.imported.length) { : {{ r.imported.join(', ') }} }.
+        @if (r.skipped.length) { <ul>@for (x of r.skipped; track x.id) { <li><b>{{ x.id }}</b>: {{ x.reason }}</li> }</ul> }
+      </div>
+    }
+    @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+  </div>
+
+  <div dialogFooter>
+    <button type="button" class="btn" [disabled]="importing()" (click)="closed.emit(didImport())">{{ result() ? 'Cerrar' : 'Cancelar' }}</button>
+    @if (!result()) {
+      <button type="button" class="btn primary" [disabled]="importing() || selectedIds().length === 0" (click)="run()">
+        {{ importing() ? 'Copiando…' : 'Importar ' + selectedIds().length + (selectedIds().length === 1 ? ' cambio' : ' cambios') }}
+      </button>
+    }
+  </div>
+</app-dialog>
+
+@if (remoteOpen()) { <app-remote-browser-dialog (folderChosen)="onRemoteChosen($event)" (closed)="remoteOpen.set(false)" /> }

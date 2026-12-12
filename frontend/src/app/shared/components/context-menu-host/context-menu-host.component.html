@@ -1,0 +1,16 @@
+@if (state(); as s) {
+  <div #panel class="menu" role="menu" aria-label="Menú contextual" [class.measuring]="!pos()" [style.left.px]="pos()?.x ?? s.x" [style.top.px]="pos()?.y ?? s.y"
+    (keydown)="onKey($event, s)" (contextmenu)="$event.preventDefault()">
+    @for (it of s.items; track it.id; let i = $index) {
+      @if (it.separatorBefore) { <div class="sep" role="separator"></div> }
+      <button type="button" role="menuitem" class="item" [class.danger]="it.danger" [class.active]="active() === i" [disabled]="it.disabled"
+        [attr.tabindex]="active() === i ? 0 : -1" [attr.data-i]="i" (click)="choose(it, s)" (pointerenter)="hover(i, it)">
+        <span class="label">{{ it.label }}</span>
+        @if (it.hint) { <span class="hint">{{ it.hint }}</span> }
+      </button>
+    }
+    @if (quote()) { <p class="quote" aria-hidden="true">{{ quote() }}</p> }
+  </div>
+}
+
+<div class="toast" role="status" aria-live="polite" [class.shown]="!!notice()">{{ notice() }}</div>

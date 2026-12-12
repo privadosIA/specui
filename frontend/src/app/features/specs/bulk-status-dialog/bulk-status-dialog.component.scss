@@ -1,0 +1,11 @@
+@use 'mixins' as m;
+
+.stack { @include m.form-stack; }
+.hint { @include m.form-hint; }
+.label { @include m.form-label; }
+.field { @include m.field; width: 100%; }
+.tools { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-2); b { color: var(--text); } }
+.link { @include m.btn(ghost, sm); color: var(--accent); height: auto; padding: 0.1rem 0.4rem; }
+.list { @include m.check-list; }
+.error { @include m.form-error; ul { margin: var(--space-2) 0 0; padding-left: 1.2rem; } }
+.btn { @include m.btn(neutral); &.primary { @include m.btn(primary); } }

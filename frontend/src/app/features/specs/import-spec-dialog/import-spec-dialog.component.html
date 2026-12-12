@@ -1,0 +1,55 @@
+<app-dialog title="Importar un markdown como spec" size="lg" dialogId="import-spec" (closed)="closed.emit(null)">
+  <div class="stack">
+    <p class="hint">Pega el texto o sube un <code>.md</code>. Se guarda <b>tal cual</b> en <code>openspec/specs/&lt;nombre&gt;/spec.md</code>, sin reescribirlo.</p>
+
+    <div>
+      <div class="head">
+        <label class="label" for="is-content">Contenido</label>
+        <label class="upload">
+          <svg lucideFileUp [size]="16" [strokeWidth]="1.75"></svg> Subir un .md…
+          <input type="file" accept=".md,.markdown,text/markdown,text/plain" (change)="onFile($event)" />
+        </label>
+      </div>
+      <textarea id="is-content" class="textarea" rows="10" [value]="content()" (input)="onContent($any($event.target).value)" [disabled]="saving()"
+        placeholder="# user-auth Specification&#10;&#10;## Purpose&#10;…" spellcheck="false"></textarea>
+    </div>
+
+    @if (warnings().length) {
+      <ul class="warnings">
+        <li class="warnings-head">Avisos de formato (no bloquean):</li>
+        @for (w of warnings().slice(0, 5); track w) { <li>{{ w }}</li> }
+        @if (warnings().length > 5) { <li>… y {{ warnings().length - 5 }} más</li> }
+      </ul>
+    }
+
+    <div class="grid">
+      <div>
+        <label class="label" for="is-name">Nombre (kebab-case)</label>
+        <input id="is-name" class="field mono" [value]="name()" (input)="onName($any($event.target).value)" (keydown.enter)="import()"
+          [disabled]="saving()" placeholder="user-auth" spellcheck="false" autocomplete="off" />
+      </div>
+      <div>
+        <label class="label" for="is-status">Estado</label>
+        <select id="is-status" class="field" [value]="status()" (change)="status.set($any($event.target).value)" [disabled]="saving()">
+          @for (s of statuses; track s.value) { <option [value]="s.value" [selected]="s.value === status()">{{ s.label }}</option> }
+        </select>
+      </div>
+    </div>
+
+    @if (nameProblem(); as problem) { <p class="problem">{{ problem }}</p> }
+    @else if (exists() && !clash()) { <p class="problem">Ya existe una spec con ese nombre: importar te pedirá confirmar antes de sobrescribirla.</p> }
+
+    @if (clash()) {
+      <div class="error" role="alert">
+        Ya existe <b>{{ name() }}</b>. ¿Sobrescribirla con este texto?
+        <button type="button" class="btn danger" [disabled]="saving()" (click)="import(true)">Sobrescribir</button>
+      </div>
+    }
+    @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+  </div>
+
+  <div dialogFooter>
+    <button type="button" class="btn" [disabled]="saving()" (click)="closed.emit(null)">Cancelar</button>
+    <button type="button" class="btn primary" [disabled]="!canImport()" (click)="import()">{{ saving() ? 'Importando…' : 'Importar spec' }}</button>
+  </div>
+</app-dialog>

@@ -1,0 +1,14 @@
+@use 'mixins' as m;
+
+.stack { @include m.form-stack; }
+.hint { @include m.form-hint; }
+.label { @include m.form-label; margin: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-1); }
+.upload { @include m.btn(ghost, sm); color: var(--accent); cursor: pointer; input { display: none; } }
+.textarea { @include m.textarea-field; width: 100%; font-family: var(--font-mono); font-size: var(--text-xs); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); @media (max-width: 560px) { grid-template-columns: 1fr; } > div > .label { margin-bottom: var(--space-1); } }
+.field { @include m.field; width: 100%; &.mono { font-family: var(--font-mono); } }
+.problem { color: var(--warn); font-size: var(--text-xs); }
+.warnings { margin: 0; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5); border-radius: var(--radius-md); background: var(--warn-soft); font-size: var(--text-sm); li { margin-left: var(--space-2); } .warnings-head { list-style: none; margin-left: calc(-1 * var(--space-3)); font-weight: 700; } }
+.error { @include m.form-error; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn { @include m.btn(neutral); &.primary { @include m.btn(primary); } &.danger { @include m.btn(danger, sm); } }

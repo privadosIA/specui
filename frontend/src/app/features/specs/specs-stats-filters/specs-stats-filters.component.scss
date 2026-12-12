@@ -1,0 +1,32 @@
+@use 'mixins' as m;
+
+:host { display: block; }
+
+.panel { display: grid; gap: var(--space-4); padding: var(--space-4); }
+.intro, .tip { color: var(--text-2); font-size: var(--text-sm); line-height: 1.5; code { font: 500 0.88em var(--font-mono); background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 6px; } }
+.tip { color: var(--text-3); font-size: var(--text-xs); }
+
+fieldset { margin: 0; padding: 0; border: 0; }
+.label { @include m.eyebrow; margin-bottom: var(--space-2); display: block; padding: 0; }
+
+.segments {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  button {
+    flex: 1;
+    height: 2rem;
+    border: 0;
+    border-radius: calc(var(--radius-md) - 3px);
+    background: transparent;
+    color: var(--text-2);
+    font: 600 var(--text-xs) / 1 var(--font-body);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-spring), color var(--dur-fast) var(--ease-spring), box-shadow var(--dur) var(--ease-spring);
+    &:hover { color: var(--text); }
+    &:focus-visible { @include m.focus-ring; }
+    &[aria-checked='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  }
+}

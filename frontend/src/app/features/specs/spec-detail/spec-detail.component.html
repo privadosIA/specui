@@ -1,0 +1,100 @@
+<header class="head">
+  <div class="title-row">
+    <h2 class="title">{{ capability() }}</h2>
+    @if (statusEditable()) {
+      <select class="status-select" [value]="spec().status ?? ''" [disabled]="statusLocked()" (change)="onStatus($event)" aria-label="Estado de la spec"
+        [title]="statusLocked() ? 'Guarda o descarta el texto antes de cambiar el estado' : 'Estado de la spec'">
+        @for (s of statuses; track s.value) { <option [value]="s.value" [selected]="(spec().status ?? '') === s.value">{{ s.label }}</option> }
+      </select>
+    } @else if (spec().status) {
+      <app-status-badge [status]="spec().status" />
+    }
+  </div>
+  @if (statusError(); as message) { <p class="inline-error" role="alert">{{ message }}</p> }
+  <div class="facts">
+    <span><b>{{ spec().requirements }}</b> requisitos</span>
+    <span><b>{{ spec().changeIds.length }}</b> cambios</span>
+    <span [title]="spec().updatedAt | date: 'medium'">modificada {{ updatedLabel() }}</span>
+    @if (spec().statusNote; as note) {
+      <button type="button" class="note" [class.open]="noteOpen()" [attr.aria-expanded]="noteOpen()"
+        [title]="noteOpen() ? 'Recoger la nota' : 'Leer la nota completa'" (click)="noteOpen.set(!noteOpen())">{{ note }}</button>
+    }
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" [attr.aria-selected]="tab() === 'spec'" (click)="goTab('spec')">Spec</button>
+  <button type="button" role="tab" [attr.aria-selected]="tab() === 'historial'" (click)="goTab('historial')">
+    Historial <span class="count">{{ spec().changeIds.length }}</span>
+  </button>
+  @if (spec().tasks; as t) {
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'tareas'" (click)="goTab('tareas')">
+      Tareas <span class="count">{{ t.done }}/{{ t.total }}</span>
+    </button>
+  }
+
+  <span class="spacer"></span>
+  @if (!editing()) {
+    @if (tab() === 'spec') {
+      <button type="button" class="tool" (click)="source.set(!source())" [title]="source() ? 'Ver renderizada' : 'Ver el texto fuente'">
+        @if (source()) { <svg lucideEye [size]="16" [strokeWidth]="1.75"></svg> Renderizada } @else { <svg lucideCode [size]="16" [strokeWidth]="1.75"></svg> Fuente }
+      </button>
+      <button type="button" class="tool" (click)="startEdit('spec.md')"><svg lucidePencil [size]="16" [strokeWidth]="1.75"></svg> Editar</button>
+    } @else if (tab() === 'tareas') {
+      <button type="button" class="tool" (click)="startEdit('tasks.md')" title="Para reescribir, reordenar o añadir tareas"><svg lucidePencil [size]="16" [strokeWidth]="1.75"></svg> Editar texto</button>
+    }
+    @if (isGitRepo() && tab() !== 'historial') {
+      <button type="button" class="tool" (click)="openGitHistory()" title="Commits que tocaron este fichero y su diff">
+        <svg lucideHistory [size]="16" [strokeWidth]="1.75"></svg> Historial git
+      </button>
+    }
+  }
+</div>
+
+<div class="body" [class.editing]="!!editing()" (appContextMenu)="onTextMenu($event)">
+  @if (editing(); as file) {
+    <app-spec-editor [content]="editContent()" [label]="capability() + '/' + file" [lintKind]="file === 'spec.md' ? 'spec' : 'none'"
+      [saving]="saving()" [conflict]="conflict()" [error]="saveError()" (save)="onSave($event)" (reload)="onReload()" (closed)="closeEditor()" />
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (loading()) {
+    <div class="skeleton" aria-busy="true" aria-label="Leyendo la spec"><i></i><i></i><i></i><i></i></div>
+  } @else {
+    @switch (tab()) {
+      @case ('spec') {
+        @if (content(); as text) {
+          @if (source()) { <app-source-view [content]="text" [highlightLine]="highlight()" /> }
+          @else { <app-markdown-view [content]="text" /> }
+        } @else {
+          <p class="hint">La spec no tiene contenido.</p>
+        }
+      }
+      @case ('historial') {
+        @if (history().length === 0) {
+          <p class="hint">Ningún cambio ha tocado esta capacidad. En proyectos sin flujo de cambios no hay historial.</p>
+        } @else {
+          <ul class="history">
+            @for (c of history(); track c.id) {
+              <li>
+                <button type="button" class="entry" (click)="open(c)">
+                  <span class="entry-main">
+                    <span class="entry-name">{{ c.name }}</span>
+                    @if (c.title) { <span class="entry-sub">{{ c.title }}</span> }
+                  </span>
+                  <span class="entry-meta">
+                    <span class="effect" title="Requisitos añadidos, modificados y quitados en esta capacidad">{{ effect(c) }}</span>
+                    <span class="date">{{ c.date ?? 'sin fecha' }}</span>
+                    <span class="state" [class.archived]="c.archived">{{ c.archived ? 'archivado' : 'en curso' }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+      @case ('tareas') {
+        <app-task-list [groups]="tasks()" [readonly]="false" [error]="taskError()" (toggled)="toggleTask($event)" (taskMenu)="onTaskMenu($event)" />
+      }
+    }
+  }
+</div>

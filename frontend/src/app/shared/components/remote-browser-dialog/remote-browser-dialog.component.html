@@ -1,0 +1,91 @@
+<app-dialog title="Explorar carpeta remota" dialogId="remote-browser" (closed)="closed.emit()">
+  @if (!browsing()) {
+    <div class="stack">
+      <label class="label" for="rb-host">Host</label>
+
+      @if (hostsLoading()) {
+        <p class="status">Leyendo ~/.ssh/config…</p>
+      } @else if (hosts().length > 0) {
+        <select id="rb-host" class="field" [value]="selectedAlias()" (change)="selectedAlias.set($any($event.target).value)">
+          <option value="">Escribir a mano</option>
+          @if (configHosts().length > 0) {
+            <optgroup label="Desde ~/.ssh/config">
+              @for (h of configHosts(); track h.alias) { <option [value]="h.alias">{{ hostLabel(h) }}</option> }
+            </optgroup>
+          }
+          @if (savedHosts().length > 0) {
+            <optgroup label="Guardados en Ajustes">
+              @for (h of savedHosts(); track h.alias) { <option [value]="h.alias">{{ hostLabel(h) }}</option> }
+            </optgroup>
+          }
+        </select>
+      }
+
+      @if (!selectedAlias()) {
+        <input class="field" [value]="manualHost()" (input)="manualHost.set($any($event.target).value)" (keydown.enter)="startBrowse()"
+          placeholder="usuario@host[:puerto]" aria-label="Host" spellcheck="false" autocomplete="off" />
+      }
+
+      @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+    </div>
+  } @else {
+    <div class="stack">
+      <div class="path-row">
+        <button type="button" class="icon" title="Subir un nivel" aria-label="Subir un nivel" [disabled]="currentPath() === '/'" (click)="goUp()">
+          <svg lucideArrowUp [size]="18" [strokeWidth]="1.75"></svg>
+        </button>
+        <input class="field path" [value]="pathDraft()" (input)="pathDraft.set($any($event.target).value)" (keydown.enter)="goToDraft()"
+          aria-label="Ruta" spellcheck="false" />
+        <button type="button" class="btn" (click)="goToDraft()">Ir</button>
+      </div>
+
+      @if (!creatingFolder()) {
+        <button type="button" class="btn ghost" (click)="startCreateFolder()">
+          <svg lucideFolderPlus [size]="16" [strokeWidth]="1.75"></svg> Nueva carpeta
+        </button>
+      } @else {
+        <div class="path-row">
+          <input class="field" [value]="newFolderName()" (input)="newFolderName.set($any($event.target).value)" (keydown.enter)="confirmCreateFolder()"
+            placeholder="Nombre de la carpeta" aria-label="Nombre de la carpeta nueva" />
+          <button type="button" class="icon" title="Crear" aria-label="Crear" [disabled]="!newFolderName().trim() || creating()" (click)="confirmCreateFolder()">
+            <svg lucideCheck [size]="18" [strokeWidth]="1.75"></svg>
+          </button>
+          <button type="button" class="icon" title="Cancelar" aria-label="Cancelar" (click)="cancelCreateFolder()">
+            <svg lucideX [size]="18" [strokeWidth]="1.75"></svg>
+          </button>
+        </div>
+      }
+
+      @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+      @if (loading()) { <p class="status">Cargando…</p> }
+      @else if (entries().length === 0 && !error()) { <p class="status">Esta carpeta no tiene subcarpetas.</p> }
+
+      <ul class="entries">
+        @for (name of entries(); track name) {
+          <li>
+            <button type="button" class="entry" (click)="enterFolder(name)">
+              <svg lucideFolder [size]="16" [strokeWidth]="1.5"></svg>
+              <span>{{ name }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div dialogFooter>
+    @if (!browsing()) {
+      <button type="button" class="btn" (click)="closed.emit()">Cancelar</button>
+      <button type="button" class="btn primary" [disabled]="!activeHost() || loading()" (click)="startBrowse()">
+        {{ loading() ? 'Conectando…' : 'Explorar' }}
+      </button>
+    } @else {
+      <button type="button" class="btn ghost" (click)="backToHostPick()">
+        <svg lucideArrowLeft [size]="16" [strokeWidth]="1.75"></svg> Cambiar host
+      </button>
+      <button type="button" class="btn primary" (click)="confirm()">
+        <svg lucideCheck [size]="16" [strokeWidth]="1.75"></svg> Usar esta carpeta
+      </button>
+    }
+  </div>
+</app-dialog>

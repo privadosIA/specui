@@ -1,0 +1,30 @@
+<div class="path" [attr.data-state]="state()">
+  <svg lucideFolderOpen class="lead" [size]="18" [strokeWidth]="1.5"></svg>
+  <input #pathInput class="input" [value]="workdir()" (change)="commit($event)"
+    placeholder="/ruta/al/proyecto   ·   ssh://usuario@host/ruta" aria-label="Carpeta del proyecto" spellcheck="false" autocomplete="off" />
+  @switch (state()) {
+    @case ('valid') { <svg lucideCircleCheck class="state ok" [size]="18" [strokeWidth]="1.75" aria-label="Carpeta válida"></svg> }
+    @case ('invalid') { <svg lucideCircleAlert class="state bad" [size]="18" [strokeWidth]="1.75" aria-label="Carpeta no válida"></svg> }
+    @case ('checking') { <span class="state checking" role="status" aria-label="Comprobando la carpeta"></span> }
+  }
+</div>
+
+<button type="button" class="btn" (click)="browseRemote.emit()" title="Explorar carpetas de otra máquina por SSH">
+  <svg lucideServer [size]="16" [strokeWidth]="1.75"></svg> Carpeta remota
+</button>
+
+@if (recents().length > 0) {
+  <label class="recents">
+    <select class="recents-select" (change)="chooseRecent($event)" aria-label="Proyectos recientes">
+      <option value="">Recientes</option>
+      @for (r of recents(); track r) { <option [value]="r">{{ r }}</option> }
+    </select>
+    <svg lucideChevronDown class="recents-chev" [size]="15" [strokeWidth]="1.75"></svg>
+  </label>
+}
+
+@if (workdir() && state() === 'valid') {
+  <button type="button" class="btn" [disabled]="loading()" (click)="refresh.emit()" title="Volver a leer openspec/ (se salta la caché)">
+    <svg lucideRefreshCw [class.spin]="loading()" [size]="16" [strokeWidth]="1.75"></svg> Releer
+  </button>
+}

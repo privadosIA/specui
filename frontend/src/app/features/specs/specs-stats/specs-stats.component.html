@@ -1,0 +1,102 @@
+@let s = stats();
+
+@if (isEmpty()) {
+  <div class="empty">
+    <b>No hay nada que contar todavía.</b>
+    <span>Este proyecto no tiene specs ni cambios: en cuanto los haya, aquí verás el avance y dónde se concentra el trabajo.</span>
+  </div>
+} @else {
+  <div class="stats">
+    <header class="intro">
+      <h2>Estadísticas del proyecto</h2>
+      <p>Cifras de las specs, los cambios y las tareas que hay ahora en <code>openspec/</code>. El reparto de operaciones cuenta {{ scopeLabel() }}.</p>
+    </header>
+
+    <section class="tiles" aria-label="Totales">
+      <div class="tile"><span class="tile-label">Specs</span><span class="tile-value">{{ s.totals.specs }}</span><span class="tile-note">{{ s.totals.requirements }} requisitos</span></div>
+      <div class="tile"><span class="tile-label">Cambios en curso</span><span class="tile-value">{{ s.totals.activeChanges }}</span><span class="tile-note">abiertos ahora</span></div>
+      <div class="tile"><span class="tile-label">Cambios archivados</span><span class="tile-value">{{ s.totals.archivedChanges }}</span><span class="tile-note">historia del proyecto</span></div>
+      <div class="tile">
+        <span class="tile-label">Tareas hechas</span>
+        <span class="tile-value">{{ s.totals.tasksDone }}<small>/{{ s.totals.tasksTotal }}</small></span>
+        <span class="tile-note">{{ tasksPercent() }} % completado</span>
+      </div>
+      <div class="tile"><span class="tile-label">Tuyas sin marcar</span><span class="tile-value">{{ s.totals.minePending }}</span><span class="tile-note">tareas <code>&#64;yo</code> abiertas</span></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="t-activity">
+      <header class="card-head">
+        <div>
+          <h3 id="t-activity">Cambios por mes</h3>
+          <p class="sub">Cuántos cambios se abrieron cada mes, archivados y en curso.</p>
+        </div>
+        <ul class="legend" aria-label="Leyenda">
+          <li><i class="key" data-series="1"></i>Archivados</li>
+          <li><i class="key" data-series="2"></i>En curso</li>
+        </ul>
+      </header>
+      @if (s.months.length) {
+        <div class="plot"><canvas #activity role="img" aria-label="Columnas apiladas con los cambios archivados y en curso de cada mes. Los mismos datos están en la tabla de debajo."></canvas></div>
+      } @else {
+        <p class="none">Ningún cambio tiene fecha, así que no hay línea de tiempo.</p>
+      }
+      @if (s.undated > 0) { <p class="note">{{ s.undated }} {{ s.undated === 1 ? 'cambio sin fecha no sale' : 'cambios sin fecha no salen' }} en la línea de tiempo, pero cuenta{{ s.undated === 1 ? '' : 'n' }} en los totales.</p> }
+      <details class="table-view">
+        <summary>Ver como tabla</summary>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Mes</th><th scope="col" class="num">Archivados</th><th scope="col" class="num">En curso</th></tr></thead>
+            <tbody>@for (m of s.months; track m.key) { <tr><th scope="row">{{ m.label }}</th><td class="num">{{ m.archived }}</td><td class="num">{{ m.active }}</td></tr> }</tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="t-ops">
+      <header class="card-head"><div><h3 id="t-ops">Operaciones de los deltas</h3><p class="sub">Requisitos añadidos, modificados, renombrados y quitados por los cambios.</p></div></header>
+      <div class="plot short"><canvas #operations role="img" aria-label="Barras con el número de requisitos añadidos, modificados, renombrados y quitados. Los mismos datos están en la tabla de debajo."></canvas></div>
+      <details class="table-view">
+        <summary>Ver como tabla</summary>
+        <table>
+          <thead><tr><th scope="col">Operación</th><th scope="col" class="num">Requisitos</th></tr></thead>
+          <tbody>@for (r of operationRows(); track r.key) { <tr><th scope="row">{{ r.label }}</th><td class="num">{{ r.value }}</td></tr> }</tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="t-top">
+      <header class="card-head"><div><h3 id="t-top">Specs más cambiadas</h3><p class="sub">Las que más cambios han tocado. Pulsa una para abrirla.</p></div></header>
+      @if (s.topSpecs.length) {
+        <div class="plot"><canvas #top role="img" aria-label="Barras con las specs que más cambios han tocado. Los mismos datos están en la tabla de debajo."></canvas></div>
+        <details class="table-view">
+          <summary>Ver como tabla</summary>
+          <table>
+            <thead><tr><th scope="col">Spec</th><th scope="col" class="num">Cambios</th></tr></thead>
+            <tbody>
+              @for (t of s.topSpecs; track t.capability) {
+                <tr><th scope="row"><button type="button" class="link" (click)="specOpened.emit(t.capability)">{{ t.capability }}</button></th><td class="num">{{ t.changes }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      } @else {
+        <p class="none">Ningún cambio ha tocado todavía una spec.</p>
+      }
+    </section>
+
+    @if (s.statuses; as statuses) {
+      <section class="card" aria-labelledby="t-status">
+        <header class="card-head"><div><h3 id="t-status">Estado de las specs</h3><p class="sub">Cuántas hay en cada estado de la línea <code>**Status**</code>.</p></div></header>
+        <ul class="status-rows">
+          @for (st of statuses; track st.status) {
+            <li>
+              <app-status-badge [status]="st.status === 'none' ? null : st.status" />
+              <span class="bar" aria-hidden="true"><i [style.width.%]="barWidth(st.count)"></i></span>
+              <b class="count">{{ st.count }}</b>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

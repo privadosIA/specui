@@ -1,0 +1,45 @@
+// Estilos globales de SpecUI: solo el reinicio, los tokens y el cuerpo. Todo lo demás vive en cada componente
+// (con los mixins de `app/shared/styles`).
+@use 'app/shared/styles/tokens' as t;
+
+:root {
+  @include t.base;
+  @include t.light;
+}
+
+// Oscuro: el del sistema si no se ha forzado el claro, o el forzado a mano
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { @include t.dark; }
+}
+:root[data-theme='dark'] { @include t.dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--text-base) / 1.5 var(--font-body);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { padding: 0; }
+h1, h2, h3, h4, p { margin: 0; }
+
+::selection { background: var(--accent-soft); }
+
+// Quien prefiere menos movimiento no ve ninguna transición ni animación.
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

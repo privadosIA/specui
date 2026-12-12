@@ -1,0 +1,98 @@
+@use 'mixins' as m;
+
+.dialog {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  max-height: min(86vh, 56rem);
+  width: min(94vw, 34rem);
+  flex-direction: column;
+  overflow: hidden;
+  animation: dialog-in var(--dur-slow) var(--ease-spring);
+
+  &[open] { display: flex; }
+  &.size-sm { width: min(94vw, 26rem); }
+  &.size-lg { width: min(96vw, 64rem); }
+
+  // Movido o redimensionado: posición y tamaño en píxeles (en línea); se sueltan el centrado y los máximos de CSS.
+  &.placed {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    animation: none;
+  }
+  &.dragging { user-select: none; }
+
+  &::backdrop {
+    background: var(--overlay);
+    backdrop-filter: blur(3px);
+    animation: backdrop-in var(--dur) var(--ease-spring);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  flex: none;
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog.dragging .head { cursor: grabbing; }
+.head:focus-visible { @include m.focus-ring; }
+
+.title {
+  margin-right: auto;
+  font: 700 var(--text-lg) / 1.3 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.close, .expand { @include m.icon-btn(2rem); }
+.expand { width: auto; padding: 0 var(--space-3); font: 600 var(--text-xs) / 1 var(--font-body); }
+
+// Asas de redimensión: franjas finas en los bordes y cuadrados en las esquinas, por encima del contenido.
+.handle { position: absolute; z-index: 2; touch-action: none; }
+.h-n, .h-s { left: 0.9rem; right: 0.9rem; height: 0.4rem; cursor: ns-resize; }
+.h-e, .h-w { top: 0.9rem; bottom: 0.9rem; width: 0.4rem; cursor: ew-resize; }
+.h-ne, .h-nw, .h-se, .h-sw { width: 0.9rem; height: 0.9rem; }
+.h-ne, .h-sw { cursor: nesw-resize; }
+.h-nw, .h-se { cursor: nwse-resize; }
+.h-n, .h-ne, .h-nw { top: 0; }
+.h-s, .h-se, .h-sw { bottom: 0; }
+.h-w, .h-nw, .h-sw { left: 0; }
+.h-e, .h-ne, .h-se { right: 0; }
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-5);
+  @include m.scrollbar;
+  &.flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex: none;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--border);
+  &:not(:has(*)) { display: none; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }

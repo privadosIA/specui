@@ -1,0 +1,12 @@
+@use 'mixins' as m;
+
+.stack { display: grid; gap: var(--space-5); }
+.where { @include m.form-hint; margin: 0; }
+.rule { border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+.status { color: var(--text-3); font-size: var(--text-sm); margin: 0; }
+.error { @include m.form-error; margin: 0; }
+.warning { @include m.form-error; margin: 0; background: var(--warn-soft); }
+.saved { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ok-soft); color: var(--text); font-size: var(--text-sm); }
+
+.btn { @include m.btn(neutral); &.primary { @include m.btn(primary); } &.retry { justify-self: start; } }

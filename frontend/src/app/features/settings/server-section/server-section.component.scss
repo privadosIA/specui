@@ -1,0 +1,29 @@
+@use 'mixins' as m;
+
+.section { display: grid; gap: var(--space-3); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.title { font: 700 var(--text-lg) / 1.2 var(--font-display); margin: 0; }
+
+.hint { @include m.form-hint; margin: 0; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); @media (max-width: 640px) { grid-template-columns: minmax(0, 1fr); } }
+.cell { min-width: 0; }
+.label { @include m.form-label; }
+
+.field { @include m.field; width: 100%; &.mono { font-family: var(--font-mono); } }
+.field[aria-invalid='true'] { border-color: var(--danger); }
+
+.problem { margin: var(--space-1) 0 0; color: var(--danger); font-size: var(--text-xs); }
+.effective { margin: var(--space-1) 0 0; color: var(--text-2); font-size: var(--text-xs); strong { color: var(--text); font-variant-numeric: tabular-nums; } }
+.env { @include m.form-hint; margin: var(--space-1) 0 0; font-size: var(--text-xs); }
+
+.warning {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  margin: 0; padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  code { font: 500 0.88em var(--font-mono); background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 6px; }
+}

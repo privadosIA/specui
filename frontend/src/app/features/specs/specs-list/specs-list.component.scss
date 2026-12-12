@@ -1,0 +1,42 @@
+@use 'mixins' as m;
+
+:host { display: block; }
+
+.filters { @include m.list-filters; }
+.field { @include m.field; height: 2.25rem; font-size: var(--text-xs); min-width: 0; }
+.field.grow { flex: 1; min-width: 8rem; }
+
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: var(--space-2) var(--space-3) var(--space-5); }
+
+.head { @include m.group-head; }
+.count { @include m.count; }
+.chev { display: inline-flex; flex: none; color: var(--text-3); transition: transform var(--dur) var(--ease-spring); &.open { transform: rotate(90deg); } }
+
+.row-wrap {
+  display: flex;
+  align-items: flex-start;
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease-spring);
+  &:hover { background: var(--surface-2); }
+  &.selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+}
+.row { @include m.list-row; flex: 1; min-width: 0; align-items: flex-start; padding: var(--space-2) var(--space-3); &:hover, &.selected, &[aria-current='true'] { background: transparent; box-shadow: none; } }
+// Archivar / Restaurar: aparece al pasar por la fila o al llegar con el teclado
+.row-action { @include m.btn(ghost, sm); flex: none; margin: var(--space-2) var(--space-2) 0 0; opacity: 0; &:focus-visible { opacity: 1; } }
+.row-wrap:hover .row-action, .row-wrap:focus-within .row-action { opacity: 1; }
+.new { @include m.btn(neutral, sm); flex: 1 1 100%; }
+.bulk { @include m.btn(ghost, sm); margin: 0 var(--space-3) var(--space-1); color: var(--accent); justify-self: start; }
+.dot {
+  @include m.dot(muted);
+  margin-top: 0.45rem;
+  &[data-tone='ok'] { background: var(--ok); }
+  &[data-tone='warn'] { background: var(--warn); }
+  &[data-tone='accent'] { background: var(--accent); }
+}
+.lines { @include m.row-lines; }
+.top { @include m.row-top; }
+.name { @include m.row-name; }
+.meta { @include m.row-meta; }
+.sub { @include m.row-sub; &.faint { color: var(--text-3); font-style: italic; } }
+
+.hint { padding: var(--space-4); color: var(--text-3); font-size: var(--text-sm); }

@@ -1,0 +1,21 @@
+@use 'mixins' as m;
+
+.stack { @include m.form-stack; }
+.hint { @include m.form-hint; }
+.label { @include m.form-label; }
+.row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.field { @include m.field; flex: 1 1 14rem; font-family: var(--font-mono); font-size: var(--text-xs); }
+.tools { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-2); b { color: var(--text); } }
+.link { @include m.btn(ghost, sm); color: var(--accent); height: auto; padding: 0.1rem 0.4rem; }
+
+.list {
+  @include m.check-list;
+  li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-right: var(--space-3); &.off { opacity: 0.6; } label { flex: 1; min-width: 0; } }
+}
+.tag { flex: none; @include m.badge(muted); font-family: var(--font-mono); font-weight: 500; &.ok { color: var(--ok); background: var(--ok-soft); } &.skip { color: var(--warn); background: var(--warn-soft); font-family: var(--font-body); font-weight: 600; } }
+
+.target { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); font-size: var(--text-sm); label { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; } input { accent-color: var(--accent); } code { font: 500 0.88em var(--font-mono); background: var(--code-bg); padding: 0.1em 0.4em; border-radius: 6px; } }
+
+.done { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--ok-soft); font-size: var(--text-sm); ul { margin: var(--space-2) 0 0; padding-left: 1.2rem; } }
+.error { @include m.form-error; }
+.btn { @include m.btn(neutral); &.primary { @include m.btn(primary); } }

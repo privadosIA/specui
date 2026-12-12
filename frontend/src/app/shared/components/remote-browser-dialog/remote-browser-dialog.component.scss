@@ -1,0 +1,44 @@
+@use 'mixins' as m;
+
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.label { @include m.eyebrow; }
+
+.field { @include m.field; width: 100%; }
+.field.path { font-family: var(--font-mono); font-size: var(--text-xs); }
+
+.path-row { display: flex; gap: var(--space-2); align-items: center; }
+
+.icon { @include m.icon-btn(var(--control-h)); border: 1px solid var(--border-strong); flex: none; }
+
+.btn { @include m.btn(neutral); }
+.btn.primary { @include m.btn(primary); }
+.btn.ghost { @include m.btn(ghost); align-self: flex-start; }
+
+.status { color: var(--text-3); font-size: var(--text-sm); }
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 22rem;
+  overflow: auto;
+  @include m.scrollbar;
+}
+
+.entry {
+  @include m.list-row;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  svg { flex: none; color: var(--accent); }
+  span { @include m.truncate; }
+}

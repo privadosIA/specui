@@ -1,0 +1,61 @@
+@use 'mixins' as m;
+
+:host { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; flex: 1; min-width: 0; }
+
+.path {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 22rem;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur) var(--ease-spring);
+  &:hover { border-color: var(--text-3); }
+  &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+  &[data-state='invalid'] { border-color: var(--danger); }
+  @media (max-width: 900px) { flex-basis: 100%; }
+}
+
+.lead { flex: none; color: var(--text-3); }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 500 var(--text-sm) / 1 var(--font-mono);
+  &::placeholder { color: var(--text-3); font-family: var(--font-body); font-weight: 400; }
+}
+.state { flex: none; &.ok { color: var(--ok); } &.bad { color: var(--danger); } }
+.checking {
+  width: 1rem; height: 1rem; border-radius: 50%;
+  border: 2px solid var(--border-strong); border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+.btn { @include m.btn(neutral); }
+
+.recents {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.recents-select {
+  @include m.field;
+  appearance: none;
+  padding-right: 2.2rem;
+  cursor: pointer;
+  font-weight: 600;
+  max-width: 11rem;
+}
+.recents-chev { position: absolute; right: var(--space-3); pointer-events: none; color: var(--text-3); }
+
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
