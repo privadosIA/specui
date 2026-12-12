@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, linkedSignal, output, signal } from '@angular/core';
 import { ConfirmService } from '../../../services/confirm.service';
+import { DesktopService } from '../../../services/desktop.service';
 import { SettingsSaveError, SettingsService } from '../../../services/settings.service';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { SettingsDraft, SshHostSetting, StoredSettings } from '../../../shared/models';
@@ -21,6 +22,8 @@ import { SshHostsSectionComponent } from '../ssh-hosts-section/ssh-hosts-section
 export class SettingsDialogComponent implements OnInit {
   private readonly api = inject(SettingsService);
   private readonly confirm = inject(ConfirmService);
+  /** Dentro de la app de escritorio, «Servidor» no es editable (lo gestiona la app). */
+  readonly desktop = inject(DesktopService).isDesktop();
 
   readonly closed = output<void>();
 

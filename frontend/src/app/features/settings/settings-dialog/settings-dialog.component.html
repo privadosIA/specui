@@ -18,7 +18,7 @@
 
           <hr class="rule" />
 
-          <app-server-section [server]="d.server" [info]="r.server" [errors]="e" [exposed]="exposed()" [disabled]="saving()"
+          <app-server-section [server]="d.server" [info]="r.server" [errors]="e" [exposed]="exposed()" [disabled]="saving()" [desktop]="desktop"
             (serverChange)="setServer($event)" />
 
           @if (saveError(); as problem) { <p class="error" role="alert">{{ problem.message }}</p> }

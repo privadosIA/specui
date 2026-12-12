@@ -3,34 +3,42 @@
     <h3 id="server-title" class="title">Servidor</h3>
   </header>
 
-  <p class="hint">Estos valores se aplican <strong>al reiniciar el backend</strong>; guardarlos no cambia la sesión en marcha.</p>
+  @if (desktop()) {
+    <p class="hint" role="note">La aplicación de escritorio <strong>gestiona el puerto y la interfaz</strong> (siempre en este equipo): aquí no se cambian.</p>
+  } @else {
+    <p class="hint">Estos valores se aplican <strong>al reiniciar el backend</strong>; guardarlos no cambia la sesión en marcha.</p>
+  }
 
   <div class="grid">
     <div class="cell">
       <label class="label" for="srv-port">Puerto</label>
       <input id="srv-port" class="field mono" inputmode="numeric" [value]="server().port" (input)="set('port', $any($event.target).value)"
-        [disabled]="disabled()" [placeholder]="info().port.effective.toString()" [attr.aria-invalid]="errors().port ? 'true' : null"
+        [disabled]="disabled() || desktop()" [placeholder]="info().port.effective.toString()" [attr.aria-invalid]="errors().port ? 'true' : null"
         spellcheck="false" autocomplete="off" />
       @if (errors().port; as problem) { <p class="problem">{{ problem }}</p> }
-      <p class="effective">
-        Al reiniciar: <strong>{{ info().port.effective }}</strong> ({{ sourceLabel(info().port.source) }})
-      </p>
-      @if (info().port.source === 'env') {
-        <p class="env">La variable de entorno <code>PORT</code> manda sobre lo que guardes aquí.</p>
+      @if (!desktop()) {
+        <p class="effective">
+          Al reiniciar: <strong>{{ info().port.effective }}</strong> ({{ sourceLabel(info().port.source) }})
+        </p>
+        @if (info().port.source === 'env') {
+          <p class="env">La variable de entorno <code>PORT</code> manda sobre lo que guardes aquí.</p>
+        }
       }
     </div>
 
     <div class="cell">
       <label class="label" for="srv-host">Interfaz de escucha</label>
       <input id="srv-host" class="field mono" [value]="server().host" (input)="set('host', $any($event.target).value)"
-        [disabled]="disabled()" [placeholder]="info().host.effective" [attr.aria-invalid]="errors().host ? 'true' : null"
+        [disabled]="disabled() || desktop()" [placeholder]="info().host.effective" [attr.aria-invalid]="errors().host ? 'true' : null"
         spellcheck="false" autocomplete="off" />
       @if (errors().host; as problem) { <p class="problem">{{ problem }}</p> }
-      <p class="effective">
-        Al reiniciar: <strong>{{ info().host.effective }}</strong> ({{ sourceLabel(info().host.source) }})
-      </p>
-      @if (info().host.source === 'env') {
-        <p class="env">La variable de entorno <code>HOST</code> manda sobre lo que guardes aquí.</p>
+      @if (!desktop()) {
+        <p class="effective">
+          Al reiniciar: <strong>{{ info().host.effective }}</strong> ({{ sourceLabel(info().host.source) }})
+        </p>
+        @if (info().host.source === 'env') {
+          <p class="env">La variable de entorno <code>HOST</code> manda sobre lo que guardes aquí.</p>
+        }
       }
     </div>
   </div>

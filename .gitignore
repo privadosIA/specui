@@ -3,3 +3,10 @@ dist/
 .angular/
 *.log
 .DS_Store
+
+# Empaquetado de escritorio (rama tauri)
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/gen/schemas/
+backend/.prod-deps/
+.sidecar-tmp/

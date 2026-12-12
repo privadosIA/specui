@@ -1,0 +1,28 @@
+[package]
+name = "specui-desktop"
+version = "0.1.0"
+description = "SpecUI: app de escritorio (backend NestJS embebido como sidecar)"
+authors = ["SpecUI contributors"]
+license = "Apache-2.0"
+edition = "2021"
+
+[lib]
+# El sufijo `_lib` evita el choque de nombres con el binario (problema conocido en Windows).
+name = "specui_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+tauri-plugin-dialog = "2"
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

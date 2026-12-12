@@ -1,13 +1,13 @@
 @use 'mixins' as m;
 
-:host { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; flex: 1; min-width: 0; }
+:host { display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; flex: 1; min-width: 0; @media (max-width: 1100px) { flex-wrap: wrap; } }
 
 .path {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 22rem;
-  min-width: 0;
+  flex: 1 1 14rem;
+  min-width: 7rem;
   height: var(--control-h);
   padding: 0 var(--space-3);
   gap: var(--space-2);
@@ -18,7 +18,7 @@
   &:hover { border-color: var(--text-3); }
   &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
   &[data-state='invalid'] { border-color: var(--danger); }
-  @media (max-width: 900px) { flex-basis: 100%; }
+  @media (max-width: 1100px) { flex-basis: 100%; }
 }
 
 .lead { flex: none; color: var(--text-3); }

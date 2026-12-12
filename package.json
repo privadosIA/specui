@@ -1,0 +1,18 @@
+{
+  "name": "specui-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Empaquetado de escritorio (Tauri 2) de SpecUI. Solo existe en la rama tauri, que no se fusiona a main.",
+  "scripts": {
+    "build:all": "npm --prefix backend run build && npm --prefix frontend run build",
+    "stage:backend": "node scripts/stage-backend.js",
+    "tauri": "tauri",
+    "tauri:sidecars": "node scripts/fetch-node-sidecars.js",
+    "tauri:dev": "npm run tauri:sidecars && npm run build:all && npm run stage:backend && tauri dev",
+    "tauri:build": "npm run tauri:sidecars && npm run build:all && npm run stage:backend && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.1"
+  }
+}

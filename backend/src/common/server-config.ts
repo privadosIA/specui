@@ -19,9 +19,14 @@ export interface ResolvedValue<T> {
 
 const validPort = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0 && n < 65536;
 
-/** Precedencia: variable de entorno explícita (`PORT`) > ajuste guardado > por defecto. Un `PORT` inválido se ignora. */
+/**
+ * Precedencia: variable de entorno explícita (`PORT`) > ajuste guardado > por defecto. Un `PORT` inválido se ignora.
+ * `PORT=0` es válido SOLO desde el entorno: pide un puerto libre al sistema (la app de escritorio y las pruebas lo usan). Los
+ * ajustes guardados siguen siendo de 1 a 65535, así que un 0 guardado se rechaza y no puede quedarse como preferencia.
+ */
 export function resolvePortWithSource(env: NodeJS.ProcessEnv = process.env, stored: StoredServer = {}): ResolvedValue<number> {
   const fromEnv = Number(env.PORT);
+  if (env.PORT?.trim() === '0') return { value: 0, source: 'env' };
   if (env.PORT?.trim() && validPort(fromEnv)) return { value: fromEnv, source: 'env' };
   if (validPort(stored.port)) return { value: stored.port, source: 'file' };
   return { value: DEFAULT_PORT, source: 'default' };
@@ -42,4 +47,9 @@ export function resolvePort(env: NodeJS.ProcessEnv = process.env, stored: Stored
 
 export function resolveHost(env: NodeJS.ProcessEnv = process.env, stored: StoredServer = {}): string {
   return resolveHostWithSource(env, stored).value;
+}
+
+/** La línea que anuncia el puerto REAL por la salida estándar (la lee la app de escritorio): `SPECUI_PORT=<puerto>`. */
+export function portAnnouncement(port: number): string {
+  return `SPECUI_PORT=${port}`;
 }

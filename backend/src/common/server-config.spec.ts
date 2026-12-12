@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { DEFAULT_HOST, DEFAULT_PORT, resolveHost, resolveHostWithSource, resolvePort, resolvePortWithSource } from './server-config';
+import { DEFAULT_HOST, DEFAULT_PORT, portAnnouncement, resolveHost, resolveHostWithSource, resolvePort, resolvePortWithSource } from './server-config';
 
 describe('server-config', () => {
   it('usa 3001 y 127.0.0.1 por defecto', () => {
@@ -17,6 +17,27 @@ describe('server-config', () => {
     expect(resolvePort({ PORT: 'abc' })).toBe(DEFAULT_PORT);
     expect(resolvePort({ PORT: '70000' })).toBe(DEFAULT_PORT);
     expect(resolveHost({ HOST: '  ' })).toBe(DEFAULT_HOST);
+  });
+
+  describe('PORT=0 (puerto libre del sistema)', () => {
+    it('es válido desde el entorno y gana a lo guardado', () => {
+      expect(resolvePortWithSource({ PORT: '0' }, {})).toEqual({ value: 0, source: 'env' });
+      expect(resolvePortWithSource({ PORT: ' 0 ' }, { port: 4010 })).toEqual({ value: 0, source: 'env' });
+    });
+
+    it('lo que solo se parece al 0 no vale: sigue cayendo al fichero o al defecto', () => {
+      for (const PORT of ['', '  ', '0x0', '00', '0.0', '-0', 'cero']) expect(resolvePort({ PORT }, { port: 4010 })).toBe(4010);
+      expect(resolvePort({ PORT: '0x0' })).toBe(DEFAULT_PORT);
+    });
+
+    it('un 0 en los ajustes guardados NO vale (el contrato de los ajustes sigue siendo 1–65535)', () => {
+      expect(resolvePortWithSource({}, { port: 0 })).toEqual({ value: DEFAULT_PORT, source: 'default' });
+    });
+  });
+
+  it('la línea de anuncio lleva el puerto real', () => {
+    expect(portAnnouncement(4010)).toBe('SPECUI_PORT=4010');
+    expect(portAnnouncement(54321)).toMatch(/^SPECUI_PORT=\d+$/);
   });
 
   describe('con los ajustes guardados', () => {

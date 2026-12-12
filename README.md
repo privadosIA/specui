@@ -64,6 +64,10 @@ curl "http://127.0.0.1:3001/api/workdir/check?workdir=$PWD"      # {"ok":true}
 curl "http://127.0.0.1:3001/api/workdir/check?workdir=relativa"  # {"ok":false,"reason":"relative"}
 ```
 
+## Escritorio
+
+En esta rama (`tauri`) SpecUI también se empaqueta como app de escritorio (macOS, Windows y Linux): ver [`docs/desktop.md`](docs/desktop.md).
+
 ## Licencia
 
 [Apache License 2.0](LICENSE). Las aportaciones se rigen por la misma licencia, sin CLA: ver [CONTRIBUTING.md](CONTRIBUTING.md). Para informar de una

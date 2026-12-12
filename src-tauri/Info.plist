@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- SpecUI abre proyectos de otras máquinas por SSH (con el ssh del sistema): macOS pide permiso de «Red local» la primera vez que una
+       app conecta con una IP de la LAN, y sin esta descripción no llega a preguntar y la conexión falla. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>SpecUI necesita la red local para abrir proyectos de otras máquinas por SSH.</string>
+</dict>
+</plist>

@@ -1,0 +1,6 @@
+# Generado por Cargo
+/target/
+
+# Descargado o generado por los scripts y por Tauri
+/binaries/
+/gen/schemas

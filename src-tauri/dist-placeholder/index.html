@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>SpecUI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f5f9; --text: #1c1a28; --muted: #6b687f; --accent: #5b3fd9; --danger: #b3263f; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #121018; --text: #eeedf5; --muted: #9795ad; --accent: #a58fff; --danger: #f08ca0; } }
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { max-width: 34rem; padding: 2rem; text-align: center; }
+    .mark { width: 4rem; height: 4rem; margin: 0 auto 1.25rem; }
+    h1 { margin: 0 0 .25rem; font-size: 1.4rem; letter-spacing: -0.02em; }
+    p { margin: 0; color: var(--muted); }
+    .spinner { width: 1.4rem; height: 1.4rem; margin: 1.5rem auto 0; border: 2px solid var(--muted); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #error { display: none; margin-top: 1.5rem; text-align: left; }
+    #error pre { margin: .75rem 0 0; padding: .75rem 1rem; border-radius: 10px; background: rgba(127, 127, 127, .14); color: var(--text); font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
+    body.failed .spinner, body.failed #starting { display: none; }
+    body.failed #error { display: block; }
+    #error strong { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5b3fd9"/><path d="M10 9.5h9.5a3 3 0 0 1 0 6H12.5a3 3 0 0 0 0 6H22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>SpecUI</h1>
+    <p id="starting" role="status">Arrancando el servidor…</p>
+    <div class="spinner" aria-hidden="true"></div>
+    <div id="error" role="alert">
+      <strong>SpecUI no pudo arrancar su servidor.</strong>
+      <p id="reason"></p>
+      <pre id="detail"></pre>
+    </div>
+  </main>
+  <script>
+    // La app de escritorio llama a esto si el servidor no arranca a tiempo o termina antes de anunciar su puerto.
+    window.__specuiFail = function (reason, detail) {
+      document.body.classList.add('failed');
+      document.getElementById('reason').textContent = reason || '';
+      document.getElementById('detail').textContent = detail || '';
+    };
+  </script>
+</body>
+</html>

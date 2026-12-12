@@ -28,6 +28,8 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@formkit/auto-animate": "^0.11.0",
     "@lucide/angular": "^1.91.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
     "chart.js": "^4.5.1",
     "marked": "^18.0.11",
     "monaco-editor": "^0.56.0",

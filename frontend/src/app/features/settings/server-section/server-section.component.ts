@@ -25,6 +25,8 @@ export class ServerSectionComponent {
   /** La interfaz que se usará deja la API al alcance de la red. */
   readonly exposed = input(false);
   readonly disabled = input(false);
+  /** Dentro de la app de escritorio la gestiona ella: el puerto y la interfaz no se editan. */
+  readonly desktop = input(false);
   readonly serverChange = output<SettingsDraft['server']>();
 
   sourceLabel(source: SettingSource): string {
