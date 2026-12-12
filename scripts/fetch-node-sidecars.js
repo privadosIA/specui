@@ -66,10 +66,18 @@ async function extractZip(zipPath, entryName, outputPath) {
   const { execFileSync } = require('child_process');
   const extractDir = path.join(tmpDir, 'zip-extract');
   fs.mkdirSync(extractDir, { recursive: true });
-  execFileSync('powershell', [
-    '-NoProfile', '-Command',
-    `Expand-Archive -Path '${zipPath}' -DestinationPath '${extractDir}' -Force`,
-  ]);
+  // `tar.exe` de Windows (bsdtar, desde Windows 10) descomprime zip; con ruta completa para no coger el tar de Git (GNU, sin zip).
+  // Expand-Archive de PowerShell 7 falla en los runners de GitHub («Cannot find an overload for ExtractToDirectory»).
+  const systemRoot = process.env.SystemRoot || 'C:\\Windows';
+  const bsdtar = path.join(systemRoot, 'System32', 'tar.exe');
+  try {
+    execFileSync(bsdtar, ['-xf', zipPath, '-C', extractDir]);
+  } catch {
+    execFileSync(path.join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), [
+      '-NoProfile', '-Command',
+      `Expand-Archive -Path '${zipPath}' -DestinationPath '${extractDir}' -Force`,
+    ]);
+  }
   fs.copyFileSync(path.join(extractDir, entryName), outputPath);
   fs.rmSync(extractDir, { recursive: true, force: true });
 }

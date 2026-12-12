@@ -54,6 +54,8 @@
       "nsis": {
         "installMode": "currentUser"
       }
-    }
+    },
+    "license": "Apache-2.0",
+    "licenseFile": "../LICENSE"
   }
 }

@@ -1,4 +1,4 @@
-# Instaladores de la app de escritorio (Tauri) para Windows, Linux y macOS (Apple Silicon).
+# Instaladores de la app de escritorio (Tauri) para Windows, Linux y macOS.
 #
 # - push a la rama `tauri` o ejecución manual → prerelease fija `tauri-latest`, rehecha sobre el commit nuevo.
 # - tag `v*`                                  → release versionada con ese nombre.
@@ -33,7 +33,7 @@ jobs:
             files: |
               src-tauri/target/release/bundle/deb/*.deb
               src-tauri/target/release/bundle/appimage/*.AppImage
-          - os: macos-14
+          - os: macos-latest
             bundles: dmg
             artifact: macos-installer
             files: src-tauri/target/release/bundle/dmg/*.dmg
@@ -83,6 +83,8 @@ jobs:
 
   release:
     needs: build
+    # Publica lo que haya, aunque alguna plataforma falle o no tenga runner.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
